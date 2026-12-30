@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Provider;
 use App\Models\Service;
 use App\Models\Testimonial;
 use Illuminate\Http\Request;
@@ -13,8 +14,16 @@ class HomeController extends Controller
      */
     public function index()
     {
-        $featuredServices = Service::active()
+        $featuredServices = Service::with('provider')
+            ->active()
+            ->whereHas('provider', fn ($q) => $q->active())
             ->orderBy('sort_order')
+            ->get();
+
+        $providers = Provider::active()
+            ->withCount(['services' => fn ($q) => $q->where('is_active', true)])
+            ->orderBy('name')
+            ->take(6)
             ->get();
 
         $testimonials = Testimonial::active()
@@ -22,10 +31,7 @@ class HomeController extends Controller
             ->latest()
             ->take(5)
             ->get();
-            
-        $categories = \App\Models\Category::all();
-        $categoryImages = $categories->pluck('image_path', 'slug')->toArray();
 
-        return view('home', compact('featuredServices', 'testimonials', 'categoryImages', 'categories'));
+        return view('home', compact('featuredServices', 'providers', 'testimonials'));
     }
 }

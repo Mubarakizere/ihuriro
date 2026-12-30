@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Provider;
 use App\Models\Service;
 use Illuminate\Http\Request;
 
@@ -12,58 +13,30 @@ class ServiceController extends Controller
      */
     public function index(Request $request)
     {
-        $selectedCity = null;
-        if ($request->filled('city_id')) {
-            $selectedCity = \App\Models\City::with('country')->find($request->city_id);
+        $query = Service::with('provider')
+            ->active()
+            ->whereHas('provider', fn ($q) => $q->active())
+            ->orderBy('sort_order');
+
+        if ($request->filled('provider')) {
+            $query->whereHas('provider', fn ($q) => $q->where('slug', $request->provider));
         }
-        $selectedCountry = null;
-        if ($request->filled('country_id')) {
-            $selectedCountry = \App\Models\Country::find($request->country_id);
-        }
 
-        // Get all categories that have active services matching the location filter
-        $categories = \App\Models\Category::whereHas('services', function($q) use ($request) {
-                $q->active();
-                if ($request->filled('city_id')) {
-                    $q->whereHas('cities', function($c) use ($request) {
-                        $c->where('cities.id', $request->city_id)
-                          ->whereNotNull('city_service.price_rwf');
-                    });
-                } elseif ($request->filled('country_id')) {
-                    $q->whereHas('cities', function($c) use ($request) {
-                        $c->where('country_id', $request->country_id)
-                          ->whereNotNull('city_service.price_rwf');
-                    });
-                }
-            })
-            ->with(['services' => function($q) use ($request) {
-                $q->active()->orderBy('sort_order')->with('cities.country');
-                if ($request->filled('city_id')) {
-                    $q->whereHas('cities', function($c) use ($request) {
-                        $c->where('cities.id', $request->city_id)
-                          ->whereNotNull('city_service.price_rwf');
-                    });
-                } elseif ($request->filled('country_id')) {
-                    $q->whereHas('cities', function($c) use ($request) {
-                        $c->where('country_id', $request->country_id)
-                          ->whereNotNull('city_service.price_rwf');
-                    });
-                }
-            }])
-            ->get();
+        $services = $query->get()->groupBy('category');
+        $providers = Provider::active()->orderBy('name')->get();
+        $selectedProviderSlug = $request->get('provider');
+        
+        $categoryLabels = [
+            'waxing' => 'Waxing Services',
+            'makeup' => 'Makeup & Beauty',
+            'lashes' => 'Lash Extensions',
+            'nails' => 'Nail Services',
+            'hair' => 'Hair Services',
+            'tattoo' => 'Tattoo',
+            'piercing' => 'Piercing',
+        ];
 
-        // Get active countries and their cities for the location selector
-        $countries = \App\Models\Country::where('is_active', true)
-            ->with(['cities' => function($q) {
-                $q->where('is_active', true)->orderBy('name');
-            }])
-            ->orderBy('name')
-            ->get();
-
-        // Get the services hero image from settings
-        $servicesHeroImage = \App\Models\Setting::get('services_hero_image');
-
-        return view('services.index', compact('categories', 'countries', 'selectedCity', 'selectedCountry', 'servicesHeroImage'));
+        return view('services.index', compact('services', 'providers', 'selectedProviderSlug', 'categoryLabels'));
     }
 
     /**
@@ -71,12 +44,12 @@ class ServiceController extends Controller
      */
     public function show(string $slug)
     {
-        $service = Service::where('slug', $slug)->active()->with('cities.country')->firstOrFail();
+        $service = Service::with('provider')->where('slug', $slug)->active()->firstOrFail();
         
-        $relatedServices = Service::active()
-            ->where('category_id', $service->category_id)
+        $relatedServices = Service::with('provider')
+            ->active()
+            ->where('category', $service->category)
             ->where('id', '!=', $service->id)
-            ->with('cities.country')
             ->take(3)
             ->get();
 

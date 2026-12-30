@@ -9,6 +9,7 @@
             <!-- Desktop Navigation -->
             <nav class="hidden md:flex items-center gap-8">
                 <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}">Home</a>
+                <a href="{{ route('providers.index') }}" class="nav-link {{ request()->routeIs('providers.*') ? 'active' : '' }}">Salons</a>
                 <a href="{{ route('services.index') }}" class="nav-link {{ request()->routeIs('services.*') ? 'active' : '' }}">Services</a>
                 <a href="https://divahousebeauty.com" target="_blank" class="nav-link font-medium hover:text-[#0f2557]">Shopping</a>
                 <a href="{{ route('booking.create') }}" class="nav-link {{ request()->routeIs('booking.*') ? 'active' : '' }}">Book Now</a>
@@ -16,42 +17,16 @@
             
             <!-- Right Side -->
             <div class="flex items-center gap-4">
+                <!-- Currency Toggle -->
+                <div class="hidden sm:flex currency-toggle">
+                    <button class="currency-btn active" data-currency="RWF" onclick="setCurrency('RWF')">RWF</button>
+                    <button class="currency-btn" data-currency="USD" onclick="setCurrency('USD')">USD</button>
+                </div>
                 
                 <!-- CTA Button -->
-                @guest
-                    <a href="{{ route('login') }}" class="hidden md:inline-flex text-sm font-medium text-gray-700 hover:text-[#0f2557]">
-                        Login
-                    </a>
-                    <a href="{{ route('booking.create') }}" class="hidden md:inline-flex btn-primary text-sm">
-                        Book Appointment
-                    </a>
-                @endguest
-
-                @auth
-                    <div class="hidden md:flex items-center gap-4">
-                        @if(Auth::user()->is_admin)
-                            <a href="{{ route('admin.dashboard') }}" class="text-sm font-medium text-[#0f2557] hover:underline">
-                                Admin Dashboard
-                            </a>
-                            <form action="{{ route('admin.logout') }}" method="POST">
-                                @csrf
-                                <button type="submit" class="text-sm font-medium text-red-600 hover:text-red-800">
-                                    Logout
-                                </button>
-                            </form>
-                        @else
-                            <a href="{{ route('customer.dashboard') }}" class="text-sm font-medium text-[#0f2557] hover:underline">
-                                My Dashboard
-                            </a>
-                            <form action="{{ route('logout') }}" method="POST">
-                                @csrf
-                                <button type="submit" class="text-sm font-medium text-red-600 hover:text-red-800">
-                                    Logout
-                                </button>
-                            </form>
-                        @endif
-                    </div>
-                @endauth
+                <a href="{{ route('booking.create') }}" class="hidden md:inline-flex btn-primary text-sm">
+                    Book Appointment
+                </a>
                 
                 <!-- Mobile Menu Button -->
                 <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg hover:bg-gray-100">

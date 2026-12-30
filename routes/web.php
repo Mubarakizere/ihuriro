@@ -2,11 +2,26 @@
 
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ProviderController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\AdminBookingController;
+use App\Http\Controllers\Admin\AdminProviderController;
+use App\Http\Controllers\Admin\AdminServiceController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Provider\ProviderAuthController;
+use App\Http\Controllers\Provider\ProviderBookingController;
+use App\Http\Controllers\Provider\ProviderDashboardController;
+use App\Http\Controllers\Provider\ProviderProfileController;
+use App\Http\Controllers\Provider\ProviderServiceController;
 use Illuminate\Support\Facades\Route;
 
 // Home
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// Salons / Providers
+Route::get('/salons', [ProviderController::class, 'index'])->name('providers.index');
+Route::get('/salons/{slug}', [ProviderController::class, 'show'])->name('providers.show');
 
 // Services
 Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
@@ -17,49 +32,34 @@ Route::get('/book', [BookingController::class, 'create'])->name('booking.create'
 Route::post('/book', [BookingController::class, 'store'])->name('booking.store');
 Route::get('/api/available-slots', [BookingController::class, 'getAvailableSlots'])->name('booking.slots');
 
-// Customer Auth
-Route::middleware('guest')->group(function () {
-    Route::get('/login', [App\Http\Controllers\AuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [App\Http\Controllers\AuthController::class, 'login']);
-    Route::get('/register', [App\Http\Controllers\AuthController::class, 'showRegisterForm'])->name('register');
-    Route::post('/register', [App\Http\Controllers\AuthController::class, 'register']);
+// Admin Auth
+Route::get('/admin/login', [AdminAuthController::class, 'showLoginForm'])->name('admin.login');
+Route::post('/admin/login', [AdminAuthController::class, 'login'])->name('admin.login.submit');
+Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
+
+// Admin Protected Routes
+Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::resource('providers', AdminProviderController::class)->except(['show']);
+    Route::patch('providers/{provider}/toggle-active', [AdminProviderController::class, 'toggleActive'])->name('providers.toggle-active');
+    Route::resource('services', AdminServiceController::class);
+    Route::patch('services/{service}/toggle-active', [AdminServiceController::class, 'toggleActive'])->name('services.toggle-active');
+    Route::get('bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
+    Route::patch('bookings/{booking}/status', [AdminBookingController::class, 'updateStatus'])->name('bookings.update-status');
 });
 
-Route::post('/logout', [App\Http\Controllers\AuthController::class, 'logout'])->middleware('auth')->name('logout');
+// Provider Auth
+Route::get('/provider/login', [ProviderAuthController::class, 'showLoginForm'])->name('provider.login');
+Route::post('/provider/login', [ProviderAuthController::class, 'login'])->name('provider.login.submit');
+Route::post('/provider/logout', [ProviderAuthController::class, 'logout'])->name('provider.logout');
 
-// Customer Dashboard
-Route::middleware(['auth'])->group(function () {
-    Route::get('/dashboard', [App\Http\Controllers\Customer\DashboardController::class, 'index'])->name('customer.dashboard');
-});
-
-// Admin Routes
-Route::prefix('admin')->name('admin.')->group(function () {
-    // Guest
-    Route::middleware('guest')->group(function () {
-        Route::get('login', [App\Http\Controllers\Admin\LoginController::class, 'showLoginForm'])->name('login');
-        Route::post('login', [App\Http\Controllers\Admin\LoginController::class, 'login']);
-    });
-
-    // Auth & Admin
-    Route::middleware(['auth', 'admin'])->group(function () {
-        Route::post('logout', [App\Http\Controllers\Admin\LoginController::class, 'logout'])->name('logout');
-        
-        Route::get('/', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
-        
-        Route::resource('categories', App\Http\Controllers\Admin\CategoryController::class);
-        Route::get('services/bulk-create', [App\Http\Controllers\Admin\ServiceController::class, 'bulkCreate'])->name('services.bulk-create');
-        Route::post('services/bulk', [App\Http\Controllers\Admin\ServiceController::class, 'bulkStore'])->name('services.bulk-store');
-        Route::resource('services', App\Http\Controllers\Admin\ServiceController::class);
-        Route::resource('countries', App\Http\Controllers\Admin\CountryController::class);
-        Route::get('cities/bulk-create', [App\Http\Controllers\Admin\CityController::class, 'bulkCreate'])->name('cities.bulk-create');
-        Route::post('cities/bulk', [App\Http\Controllers\Admin\CityController::class, 'bulkStore'])->name('cities.bulk-store');
-        Route::resource('cities', App\Http\Controllers\Admin\CityController::class);
-        Route::resource('bookings', App\Http\Controllers\Admin\BookingController::class);
-        
-        Route::patch('bookings/{booking}/status', [App\Http\Controllers\Admin\BookingController::class, 'updateStatus'])->name('bookings.status');
-
-        // Site Settings
-        Route::get('settings', [App\Http\Controllers\Admin\SettingController::class, 'index'])->name('settings.index');
-        Route::put('settings', [App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update');
-    });
+// Provider Protected Routes
+Route::middleware(['provider'])->prefix('provider')->name('provider.')->group(function () {
+    Route::get('/', [ProviderDashboardController::class, 'index'])->name('dashboard');
+    Route::resource('services', ProviderServiceController::class)->except(['show']);
+    Route::patch('services/{service}/toggle-active', [ProviderServiceController::class, 'toggleActive'])->name('services.toggle-active');
+    Route::get('bookings', [ProviderBookingController::class, 'index'])->name('bookings.index');
+    Route::patch('bookings/{booking}/status', [ProviderBookingController::class, 'updateStatus'])->name('bookings.update-status');
+    Route::get('profile', [ProviderProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('profile', [ProviderProfileController::class, 'update'])->name('profile.update');
 });

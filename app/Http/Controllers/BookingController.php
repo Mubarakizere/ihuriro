@@ -3,16 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\Provider;
 use App\Models\Service;
-use App\Models\Country;
-use App\Models\City;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\BookingConfirmation;
-
-use Illuminate\Support\Facades\Auth;
 
 class BookingController extends Controller
 {
@@ -21,28 +18,25 @@ class BookingController extends Controller
      */
     public function create(Request $request)
     {
-        $countries = Country::where('is_active', true)
-            ->with(['cities' => function($q) {
-                $q->where('is_active', true)->orderBy('name');
-            }])
-            ->orderBy('name')
-            ->get();
+        $providers = Provider::active()->orderBy('name')->get();
+        $services = Service::with('provider')
+            ->active()
+            ->whereHas('provider', fn ($q) => $q->active())
+            ->orderBy('sort_order')
+            ->get()
+            ->groupBy('category');
 
-        $categories = \App\Models\Category::whereHas('services', function($q) {
-                $q->active();
-            })
-            ->with(['services' => function($q) {
-                $q->active()->orderBy('sort_order')->with('cities.country');
-            }])
-            ->get();
         $selectedServiceSlug = $request->get('service');
-        $selectedService = $selectedServiceSlug 
-            ? Service::where('slug', $selectedServiceSlug)->active()->first() 
+        $selectedService = $selectedServiceSlug
+            ? Service::with('provider')->where('slug', $selectedServiceSlug)->active()->first()
             : null;
-        
-        $user = Auth::user();
 
-        return view('booking.create', compact('categories', 'countries', 'selectedService', 'user'));
+        $selectedProviderSlug = $request->get('provider');
+        $selectedProvider = $selectedProviderSlug
+            ? Provider::active()->where('slug', $selectedProviderSlug)->first()
+            : ($selectedService?->provider);
+
+        return view('booking.create', compact('providers', 'services', 'selectedService', 'selectedProvider'));
     }
 
     /**
@@ -53,7 +47,6 @@ class BookingController extends Controller
         \Log::info('Booking Request Initiated', $request->all());
         $validator = Validator::make($request->all(), [
             'service_id' => 'required|exists:services,id',
-            'city_id' => 'required|exists:cities,id',
             'customer_name' => 'required|string|max:255',
             'customer_email' => 'required|email|max:255',
             'customer_phone' => 'required|string|max:20',
@@ -70,27 +63,23 @@ class BookingController extends Controller
             ], 422);
         }
 
-        $service = Service::findOrFail($request->service_id);
-        $city = City::findOrFail($request->city_id);
-        
-        $priceRwf = $service->getPriceForCity($city);
+        $service = Service::with('provider')->findOrFail($request->service_id);
 
         $booking = Booking::create([
             'service_id' => $service->id,
-            'city_id' => $city->id,
+            'provider_id' => $service->provider_id,
             'customer_name' => $request->customer_name,
             'customer_email' => $request->customer_email,
             'customer_phone' => $request->customer_phone,
             'booking_date' => $request->booking_date,
             'booking_time' => $request->booking_time,
             'notes' => $request->notes,
-            'total_price_rwf' => $priceRwf,
+            'total_price_rwf' => $service->price_rwf,
             'status' => 'pending',
-            'user_id' => Auth::id(),
         ]);
 
-        // Load the service relationship for email
-        $booking->load('service');
+        // Load relationships for email
+        $booking->load(['service', 'provider']);
 
         // Send emails with error handling
         try {
@@ -103,12 +92,17 @@ class BookingController extends Controller
                 ->send(new BookingConfirmation($booking));
             \Log::info("[$ref] Customer email sent successfully");
 
-            // Send email to admin addresses
-            $adminEmails = ['divahousebeauty@gmail.com', 'info@divahousebeauty.com'];
-            \Log::info("[$ref] Attempting to send notification email to admins: " . implode(', ', $adminEmails));
-            Mail::to($adminEmails)
+            // Notify provider and admin addresses
+            $notifyEmails = ['divahousebeauty@gmail.com', 'info@divahousebeauty.com'];
+            if ($booking->provider && $booking->provider->email) {
+                $notifyEmails[] = $booking->provider->email;
+            }
+            $notifyEmails = array_unique($notifyEmails);
+
+            \Log::info("[$ref] Attempting to send notification email to provider/admins: " . implode(', ', $notifyEmails));
+            Mail::to($notifyEmails)
                 ->send(new BookingConfirmation($booking));
-            \Log::info("[$ref] Admin emails sent successfully");
+            \Log::info("[$ref] Provider/Admin emails sent successfully");
         } catch (\Exception $e) {
             // Log the error but don't fail the booking
             \Log::error("[$ref] Email sending failed: " . $e->getMessage());
@@ -123,7 +117,7 @@ class BookingController extends Controller
                 'service' => $service->name,
                 'date' => $booking->formatted_date,
                 'time' => $booking->formatted_time,
-                'price' => number_format($priceRwf, 0, '.', ',') . ' RWF',
+                'price' => $service->formatted_price_rwf,
             ],
         ]);
     }
@@ -140,15 +134,29 @@ class BookingController extends Controller
             return response()->json(['slots' => []]);
         }
 
-        // Business hours: 8 AM to 6 PM
-        $slots = [];
-        $startHour = 8;
-        $endHour = 18;
+        $service = Service::with('provider')->find($serviceId);
+        if (!$service) {
+            return response()->json(['slots' => []]);
+        }
 
-        // Get booked slots for this date
-        $bookedTimes = Booking::where('booking_date', $date)
-            ->whereIn('status', ['pending', 'confirmed'])
-            ->pluck('booking_time')
+        // Business hours: provider's hours or default 8 AM to 6 PM
+        $slots = [];
+        $startHour = $service->provider && $service->provider->opening_time
+            ? (int) Carbon::parse($service->provider->opening_time)->format('G')
+            : 8;
+        $endHour = $service->provider && $service->provider->closing_time
+            ? (int) Carbon::parse($service->provider->closing_time)->format('G')
+            : 18;
+
+        // Get booked slots for this date scoped to the provider
+        $bookedQuery = Booking::where('booking_date', $date)
+            ->whereIn('status', ['pending', 'confirmed']);
+
+        if ($service->provider_id) {
+            $bookedQuery->where('provider_id', $service->provider_id);
+        }
+
+        $bookedTimes = $bookedQuery->pluck('booking_time')
             ->map(function ($time) {
                 return Carbon::parse($time)->format('H:i');
             })

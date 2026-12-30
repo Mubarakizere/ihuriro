@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -21,6 +22,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'is_admin',
+        'role',
     ];
 
     /**
@@ -48,10 +51,26 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the bookings for the user.
+     * Check if user is admin
      */
-    public function bookings(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function isAdmin(): bool
     {
-        return $this->hasMany(Booking::class);
+        return $this->is_admin || $this->role === 'admin';
+    }
+
+    /**
+     * Check if user is a service provider
+     */
+    public function isProvider(): bool
+    {
+        return $this->role === 'provider' && $this->provider()->exists();
+    }
+
+    /**
+     * Get the provider profile owned by this user
+     */
+    public function provider(): HasOne
+    {
+        return $this->hasOne(Provider::class);
     }
 }

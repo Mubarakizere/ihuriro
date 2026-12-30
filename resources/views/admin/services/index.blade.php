@@ -1,228 +1,231 @@
-@extends('admin.layout')
+@extends('layouts.admin')
 
-@section('title', 'Manage Services')
+@section('title', 'Services')
+@section('page-title', 'Services')
 
 @section('content')
-<div x-data="{
-    showModal: false,
-    modalTitle: '',
-    modalMessage: '',
-    modalAction: '',
-    modalMethod: 'DELETE',
-    confirmText: 'Delete',
-    confirmColor: 'bg-red-600 hover:bg-red-700 focus:ring-red-500',
-    openModal(title, message, action, method, confirmBtn, color) {
-        this.modalTitle = title;
-        this.modalMessage = message;
-        this.modalAction = action;
-        this.modalMethod = method;
-        this.confirmText = confirmBtn;
-        this.confirmColor = color;
-        this.showModal = true;
-    }
-}">
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 animate-fade-in" style="animation-delay: 0.05s;">
-        <div>
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Services</h1>
-            <p class="text-sm text-slate-500 mt-1">Manage your service offerings and prices.</p>
-        </div>
-        <div class="flex gap-2">
-            <a href="{{ route('admin.services.bulk-create') }}" class="px-4 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors shadow-sm flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
-                Bulk Add
-            </a>
-            <a href="{{ route('admin.services.create') }}" class="px-4 py-2.5 bg-[#0f2557] text-white rounded-lg text-sm font-medium hover:bg-[#0a183d] transition-colors shadow-sm flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                Add Service
-            </a>
-        </div>
+<!-- Header -->
+<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.5rem;">
+    <div>
+        <h1 style="font-size:1.5rem; font-weight:700; color:#0f2557; font-family:'Outfit',sans-serif; margin:0;">Manage Services</h1>
+        <p style="font-size:0.875rem; color:#64748b; margin:0.25rem 0 0;">{{ $services->total() }} services total</p>
     </div>
+    <a href="{{ route('admin.services.create') }}" style="display:inline-flex; align-items:center; gap:0.5rem; padding:0.625rem 1.25rem; background:#0f2557; color:white; font-size:0.875rem; font-weight:600; border-radius:0.75rem; text-decoration:none; transition:all 0.2s;">
+        <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+        Add New Service
+    </a>
+</div>
 
-    <!-- Search & Filter Bar -->
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-6 animate-fade-in" style="animation-delay: 0.1s;">
-        <form action="{{ route('admin.services.index') }}" method="GET" class="flex flex-col sm:flex-row gap-4">
-            <div class="flex-1 relative">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                </div>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search services by name or category..." class="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#0f2557]/20 focus:border-[#0f2557] sm:text-sm transition-all outline-none bg-slate-50 focus:bg-white text-slate-800 font-medium">
+<!-- Filters -->
+<div class="content-card" style="padding:1rem; margin-bottom:1.5rem;">
+    <form method="GET" action="{{ route('admin.services.index') }}" style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+        <div style="position:relative; flex:1; min-width:200px;">
+            <div style="position:absolute; top:50%; left:0.75rem; transform:translateY(-50%); pointer-events:none;">
+                <svg style="width:20px;height:20px;color:#94a3b8;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
             </div>
-            <div class="flex gap-2">
-                <button type="submit" class="px-6 py-2.5 bg-[#0f2557] text-white rounded-lg text-sm font-medium hover:bg-[#0a183d] transition-colors shadow-sm">
-                    Search
-                </button>
-                @if(request()->has('search'))
-                    <a href="{{ route('admin.services.index') }}" class="px-4 py-2.5 bg-slate-100 text-slate-600 rounded-lg text-sm font-medium hover:bg-slate-200 transition-colors flex items-center justify-center">
-                        Clear
-                    </a>
-                @endif
-            </div>
-        </form>
-    </div>
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Search services..."
+                   style="width:100%; padding:0.625rem 1rem 0.625rem 2.5rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:0.75rem; font-size:0.875rem; outline:none;">
+        </div>
+        <select name="provider_id" style="padding:0.625rem 1rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:0.75rem; font-size:0.875rem; outline:none;">
+            <option value="">All Providers</option>
+            @foreach($providers as $provider)
+                <option value="{{ $provider->id }}" {{ request('provider_id') == $provider->id ? 'selected' : '' }}>{{ $provider->name }}</option>
+            @endforeach
+        </select>
+        <select name="category" style="padding:0.625rem 1rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:0.75rem; font-size:0.875rem; outline:none;">
+            <option value="">All Categories</option>
+            @foreach($categories as $cat)
+                <option value="{{ $cat }}" {{ request('category') == $cat ? 'selected' : '' }}>{{ ucfirst($cat) }}</option>
+            @endforeach
+        </select>
+        <button type="submit" style="padding:0.625rem 1.25rem; background:#f1f5f9; color:#475569; font-size:0.875rem; font-weight:500; border-radius:0.75rem; border:1px solid #e2e8f0; cursor:pointer;">
+            Filter
+        </button>
+        @if(request('search') || request('category') || request('provider_id'))
+            <a href="{{ route('admin.services.index') }}" style="padding:0.625rem 1.25rem; color:#64748b; font-size:0.875rem; font-weight:500; border-radius:0.75rem; text-decoration:none;">
+                Clear
+            </a>
+        @endif
+    </form>
+</div>
 
-    <!-- Table -->
-    <div class="bg-white shadow-sm border border-slate-200 rounded-xl overflow-hidden animate-fade-in" style="animation-delay: 0.15s;">
-        <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-                <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
-                    <tr>
-                        <th scope="col" class="px-6 py-4 font-medium">Service Info</th>
-                        <th scope="col" class="px-6 py-4 font-medium">Category</th>
-                        <th scope="col" class="px-6 py-4 font-medium">Pricing</th>
-                        <th scope="col" class="px-6 py-4 font-medium">Status</th>
-                        <th scope="col" class="px-6 py-4 font-medium text-right">Actions</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @forelse($services as $service)
-                    <tr class="hover:bg-slate-50/50 transition-colors group">
-                        <!-- Service Info -->
-                        <td class="px-6 py-4">
-                            <div class="font-semibold text-slate-900">{{ $service->name }}</div>
-                            <div class="text-slate-500 text-xs mt-0.5 flex items-center gap-1">
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                {{ $service->duration_minutes }} min
+<!-- Services List -->
+<div class="content-card" style="overflow:hidden;">
+    <!-- Desktop Table -->
+    <div style="overflow-x:auto; display:none;" class="desktop-table">
+        <table style="width:100%; border-collapse:collapse;">
+            <thead>
+                <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+                    <th style="text-align:left; padding:0.875rem 1.25rem; font-size:0.75rem; font-weight:600; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Service</th>
+                    <th style="text-align:left; padding:0.875rem 1.25rem; font-size:0.75rem; font-weight:600; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Provider</th>
+                    <th style="text-align:left; padding:0.875rem 1.25rem; font-size:0.75rem; font-weight:600; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Category</th>
+                    <th style="text-align:left; padding:0.875rem 1.25rem; font-size:0.75rem; font-weight:600; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Duration</th>
+                    <th style="text-align:left; padding:0.875rem 1.25rem; font-size:0.75rem; font-weight:600; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Price</th>
+                    <th style="text-align:center; padding:0.875rem 1.25rem; font-size:0.75rem; font-weight:600; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Status</th>
+                    <th style="text-align:right; padding:0.875rem 1.25rem; font-size:0.75rem; font-weight:600; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($services as $service)
+                    <tr style="border-bottom:1px solid #f1f5f9;" id="service-row-{{ $service->id }}">
+                        <td style="padding:1rem 1.25rem;">
+                            <div style="display:flex; align-items:center; gap:0.75rem;">
+                                <div style="width:36px; height:36px; border-radius:0.5rem; background:#eff6ff; display:flex; align-items:center; justify-content:center; color:#0f2557; flex-shrink:0;">
+                                    @include('components.service-icon', ['icon' => $service->icon])
+                                </div>
+                                <span style="font-weight:600; color:#1e293b; font-size:0.875rem;">{{ $service->name }}</span>
                             </div>
                         </td>
-                        
-                        <!-- Category -->
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-100">
-                                {{ $service->category ? $service->category->name : 'Uncategorized' }}
+                        <td style="padding:1rem 1.25rem; font-size:0.875rem; color:#475569;">
+                            {{ $service->provider->name ?? 'Unassigned' }}
+                        </td>
+                        <td style="padding:1rem 1.25rem;">
+                            <span style="display:inline-flex; padding:0.25rem 0.625rem; font-size:0.75rem; font-weight:500; border-radius:0.5rem; background:#f1f5f9; color:#475569;">
+                                {{ ucfirst($service->category) }}
                             </span>
                         </td>
-
-                        <!-- Pricing -->
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            @if($service->price_rwf !== null)
-                                <div class="text-emerald-600 font-semibold mb-1">Base: {{ $service->formatted_price_rwf }}</div>
-                            @endif
-                            @if($service->cities->isNotEmpty())
-                                <div class="flex flex-col gap-1 {{ $service->price_rwf !== null ? 'mt-1.5 border-t border-slate-100 pt-1.5' : '' }}">
-                                    @foreach($service->cities as $city)
-                                        <div class="text-xs text-slate-500 flex items-center justify-between gap-4">
-                                            <span class="flex items-center gap-1.5">
-                                                <span class="w-1 h-1 rounded-full bg-slate-300"></span>
-                                                {{ $city->name }}
-                                            </span>
-                                            <span class="font-medium text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">{{ number_format($city->pivot->price_rwf, 0) }} {{ $city->country->currency }}</span>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            @endif
+                        <td style="padding:1rem 1.25rem; font-size:0.875rem; color:#475569;">{{ $service->formatted_duration }}</td>
+                        <td style="padding:1rem 1.25rem; font-size:0.875rem; font-weight:600; color:#0f2557;">{{ number_format($service->price_rwf) }} RWF</td>
+                        <td style="padding:1rem 1.25rem; text-align:center;">
+                            <button onclick="toggleActive({{ $service->id }})"
+                                    id="status-btn-{{ $service->id }}"
+                                    style="display:inline-flex; padding:0.375rem 0.75rem; font-size:0.75rem; font-weight:600; border-radius:9999px; cursor:pointer; border:none; transition:all 0.2s;
+                                    {{ $service->is_active ? 'background:#ecfdf5; color:#047857;' : 'background:#fef2f2; color:#dc2626;' }}">
+                                {{ $service->is_active ? 'Active' : 'Inactive' }}
+                            </button>
                         </td>
-
-                        <!-- Status -->
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            @if($service->is_active)
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                    <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1.5"></span>
-                                    Active
-                                </span>
-                            @else
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200">
-                                    <span class="w-1.5 h-1.5 bg-slate-500 rounded-full mr-1.5"></span>
-                                    Inactive
-                                </span>
-                            @endif
-                        </td>
-
-                        <!-- Actions -->
-                        <td class="px-6 py-4 whitespace-nowrap text-right">
-                            <div x-data="{ open: false }" class="relative inline-block text-left">
-                                <button @click="open = !open" @click.away="open = false" type="button" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors">
-                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"></path></svg>
-                                </button>
-
-                                <div x-show="open" x-transition.opacity.duration.200ms style="display: none;" class="origin-top-right absolute right-0 mt-2 w-48 rounded-xl shadow-lg bg-white ring-1 ring-black ring-opacity-5 divide-y divide-slate-100 z-20 focus:outline-none">
-                                    <div class="py-1">
-                                        <a href="{{ route('admin.services.edit', $service) }}" class="group flex items-center w-full px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600">
-                                            <svg class="mr-3 h-4 w-4 text-slate-400 group-hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
-                                            Edit Service
-                                        </a>
-
-                                        <button @click.prevent="openModal('Delete Service', 'Are you sure you want to permanently delete this service? This action cannot be undone.', '{{ route('admin.services.destroy', $service) }}', 'DELETE', 'Delete Service', 'bg-red-600 hover:bg-red-700 focus:ring-red-500')" class="group flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 border-t border-slate-100">
-                                            <svg class="mr-3 h-4 w-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                            Delete
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="5" class="px-6 py-16 text-center">
-                            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-100 mb-4">
-                                <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"></path></svg>
-                            </div>
-                            <h3 class="text-sm font-medium text-slate-900">No services found</h3>
-                            <p class="mt-1 text-sm text-slate-500">
-                                {{ request()->has('search') ? 'Try adjusting your search criteria.' : 'Get started by adding your first service.' }}
-                            </p>
-                            <div class="mt-4 flex justify-center gap-2">
-                                <a href="{{ route('admin.services.create') }}" class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg text-white bg-[#0f2557] hover:bg-[#0a183d] transition-colors">
-                                    Add Service
+                        <td style="padding:1rem 1.25rem; text-align:right;">
+                            <div style="display:flex; align-items:center; gap:0.25rem; justify-content:flex-end;">
+                                <a href="{{ route('admin.services.edit', $service) }}" style="padding:0.5rem; border-radius:0.5rem; color:#94a3b8; text-decoration:none; display:inline-flex;" title="Edit">
+                                    <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
                                 </a>
-                                @if(request()->has('search'))
-                                    <a href="{{ route('admin.services.index') }}" class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
-                                        Clear Search
-                                    </a>
-                                @endif
+                                <form method="POST" action="{{ route('admin.services.destroy', $service) }}"
+                                      onsubmit="return confirm('Delete this service?')" style="display:inline; margin:0;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" style="padding:0.5rem; border-radius:0.5rem; color:#94a3b8; background:none; border:none; cursor:pointer; display:inline-flex;" title="Delete">
+                                        <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                    </button>
+                                </form>
                             </div>
                         </td>
                     </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        
-        @if($services->hasPages())
-        <div class="px-6 py-4 border-t border-slate-200 bg-slate-50">
-            {{ $services->links() }}
-        </div>
-        @endif
+                @empty
+                    <tr>
+                        <td colspan="6" style="padding:4rem; text-align:center;">
+                            <p style="color:#64748b; font-weight:500;">No services found</p>
+                            <a href="{{ route('admin.services.create') }}" style="color:#0f2557; font-size:0.875rem; font-weight:500;">Add your first service</a>
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
 
-    <!-- Reusable Alpine Modal -->
-    <div x-show="showModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            
-            <div x-show="showModal" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" aria-hidden="true" @click="showModal = false"></div>
-
-            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-
-            <div x-show="showModal" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full border border-slate-200">
-                
-                <form :action="modalAction" method="POST">
-                    @csrf
-                    <input type="hidden" name="_method" :value="modalMethod">
-                    
-                    <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                        <div class="sm:flex sm:items-start">
-                            <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-slate-100 sm:mx-0 sm:h-10 sm:w-10">
-                                <svg class="h-6 w-6 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
-                            <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                                <h3 class="text-lg leading-6 font-medium text-slate-900" id="modal-title" x-text="modalTitle"></h3>
-                                <div class="mt-2">
-                                    <p class="text-sm text-slate-500" x-text="modalMessage"></p>
-                                </div>
-                            </div>
+    <!-- Mobile Card List -->
+    <div class="mobile-cards" style="display:block;">
+        @forelse($services as $service)
+            <div style="padding:1rem 1.25rem; border-bottom:1px solid #f1f5f9;">
+                <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:0.75rem;">
+                    <div style="display:flex; align-items:center; gap:0.75rem; flex:1; min-width:0;">
+                        <div style="width:36px; height:36px; border-radius:0.5rem; background:#eff6ff; display:flex; align-items:center; justify-content:center; color:#0f2557; flex-shrink:0;">
+                            @include('components.service-icon', ['icon' => $service->icon])
+                        </div>
+                        <div style="min-width:0;">
+                            <p style="font-weight:600; color:#1e293b; font-size:0.875rem; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ $service->name }}</p>
+                            <p style="font-size:0.75rem; color:#94a3b8; margin:0.125rem 0 0;">{{ ucfirst($service->category) }} · {{ $service->formatted_duration }}</p>
                         </div>
                     </div>
-                    <div class="bg-slate-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse border-t border-slate-100">
-                        <button type="submit" :class="confirmColor" class="w-full inline-flex justify-center rounded-xl border border-transparent shadow-sm px-4 py-2 text-base font-medium text-white focus:outline-none focus:ring-2 focus:ring-offset-2 sm:ml-3 sm:w-auto sm:text-sm transition-colors" x-text="confirmText">
-                        </button>
-                        <button type="button" @click="showModal = false" class="mt-3 w-full inline-flex justify-center rounded-xl border border-slate-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0f2557] sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition-colors">
-                            Close
-                        </button>
+                    <div style="display:flex; align-items:center; gap:0.25rem; flex-shrink:0;">
+                        <a href="{{ route('admin.services.edit', $service) }}" style="padding:0.5rem; color:#64748b; text-decoration:none; display:inline-flex;">
+                            <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                            </svg>
+                        </a>
+                        <form method="POST" action="{{ route('admin.services.destroy', $service) }}" onsubmit="return confirm('Delete this service?')" style="display:inline;margin:0;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" style="padding:0.5rem; color:#94a3b8; background:none; border:none; cursor:pointer; display:inline-flex;">
+                                <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </form>
                     </div>
-                </form>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-top:0.5rem; padding-left:3rem;">
+                    <span style="font-size:0.875rem; font-weight:600; color:#0f2557;">{{ number_format($service->price_rwf) }} RWF</span>
+                    <button onclick="toggleActive({{ $service->id }})"
+                            id="status-btn-{{ $service->id }}"
+                            style="display:inline-flex; padding:0.25rem 0.625rem; font-size:0.7rem; font-weight:600; border-radius:9999px; cursor:pointer; border:none;
+                            {{ $service->is_active ? 'background:#ecfdf5; color:#047857;' : 'background:#fef2f2; color:#dc2626;' }}">
+                        {{ $service->is_active ? 'Active' : 'Inactive' }}
+                    </button>
+                </div>
             </div>
-        </div>
+        @empty
+            <div style="padding:4rem; text-align:center;">
+                <p style="color:#64748b; font-weight:500;">No services found</p>
+                <a href="{{ route('admin.services.create') }}" style="color:#0f2557; font-size:0.875rem; font-weight:500;">Add your first service</a>
+            </div>
+        @endforelse
     </div>
+
+    <!-- Pagination -->
+    @if($services->hasPages())
+        <div style="padding:1rem 1.25rem; border-top:1px solid #e2e8f0;">
+            {{ $services->withQueryString()->links() }}
+        </div>
+    @endif
 </div>
+
+<style>
+    /* Show table on desktop, cards on mobile */
+    @media (min-width: 768px) {
+        .desktop-table { display: block !important; }
+        .mobile-cards { display: none !important; }
+    }
+</style>
+
+@push('scripts')
+<script>
+    function toggleActive(serviceId) {
+        const btn = document.getElementById('status-btn-' + serviceId);
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
+        fetch('/admin/services/' + serviceId + '/toggle-active', {
+            method: 'PATCH',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            if (data.success) {
+                if (data.is_active) {
+                    btn.textContent = 'Active';
+                    btn.style.background = '#ecfdf5';
+                    btn.style.color = '#047857';
+                } else {
+                    btn.textContent = 'Inactive';
+                    btn.style.background = '#fef2f2';
+                    btn.style.color = '#dc2626';
+                }
+            }
+        })
+        .catch(function(err) { console.error('Error:', err); });
+    }
+</script>
+@endpush
 @endsection

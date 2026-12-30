@@ -3,16 +3,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Service extends Model
 {
     protected $fillable = [
+        'provider_id',
         'name',
         'slug',
         'description',
-        'category_id',
+        'category',
         'duration_minutes',
         'price_rwf',
         'image',
@@ -35,23 +36,6 @@ class Service extends Model
     public function getPriceUsdAttribute(): float
     {
         return round($this->price_rwf / self::USD_EXCHANGE_RATE, 2);
-    }
-
-    /**
-     * Get price for a specific city
-     */
-    public function getPriceForCity(?City $city): float
-    {
-        if (!$city) {
-            return $this->price_rwf;
-        }
-
-        $cityService = $this->cities()->where('cities.id', $city->id)->first();
-        if ($cityService && $cityService->pivot->price_rwf !== null) {
-            return (float) $cityService->pivot->price_rwf;
-        }
-
-        return $this->price_rwf;
     }
 
     /**
@@ -97,17 +81,17 @@ class Service extends Model
     /**
      * Scope for services by category
      */
-    public function scopeByCategory($query, int $categoryId)
+    public function scopeByCategory($query, string $category)
     {
-        return $query->where('category_id', $categoryId);
+        return $query->where('category', $category);
     }
 
     /**
-     * Get the category that owns the service.
+     * Get the provider that owns this service
      */
-    public function category()
+    public function provider(): BelongsTo
     {
-        return $this->belongsTo(Category::class);
+        return $this->belongsTo(Provider::class);
     }
 
     /**
@@ -116,15 +100,5 @@ class Service extends Model
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
-    }
-
-    /**
-     * Get cities where this service is available
-     */
-    public function cities(): BelongsToMany
-    {
-        return $this->belongsToMany(City::class, 'city_service')
-                    ->withPivot('price_rwf')
-                    ->withTimestamps();
     }
 }

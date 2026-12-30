@@ -1,286 +1,308 @@
 @extends('layouts.app')
 
-@section('title', 'Service Menu | IHURIRO')
-@section('description', 'Explore our premium beauty services menu. Select your location for precise pricing.')
+@section('title', 'IHURIRO')
+@section('description', 'Explore our premium beauty services including haircuts, hairstyling, lashes, makeup, nails, tattoo, and spa treatments.')
 
 @section('content')
-<!-- Hero Section -->
-<section class="relative pt-32 pb-16 overflow-hidden bg-slate-900">
+<!-- Hero Section (Title & Image) -->
+<section class="relative pt-32 pb-16 overflow-hidden">
+    <!-- Background Image with Overlay -->
     <div class="absolute inset-0 z-0">
-        <img src="{{ $servicesHeroImage ? asset('storage/' . $servicesHeroImage) : 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&q=80' }}" 
+        <img src="https://images.unsplash.com/photo-1600948836101-f9ffda59d250?q=80&w=2036&auto=format&fit=crop" 
              alt="Luxury Salon Background" 
-             class="w-full h-full object-cover opacity-40 mix-blend-overlay">
-        <div class="absolute inset-0 bg-gradient-to-t from-[#fafafc] via-slate-900/60 to-transparent"></div>
+             class="w-full h-full object-cover">
+        <!-- Black Overlay -->
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-[1px]"></div>
     </div>
 
-    <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-8">
-        <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-6 leading-tight animate-fade-in-up">
-            Our <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">Treatment Menu</span>
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <!-- Animated Main Title -->
+        <h1 class="font-display text-4xl sm:text-6xl font-bold text-white mb-6 leading-tight drop-shadow-sm opacity-0 animate-fade-in-up">
+            Find Your Perfect Treatment
         </h1>
-        <p class="text-slate-300 text-lg sm:text-xl max-w-2xl mx-auto font-light animate-fade-in-up" style="animation-delay: 0.1s;">
-            Comprehensive, professional services tailored for you.
+        <!-- Animated Subtitle -->
+        <p class="text-gray-200 text-lg sm:text-xl leading-relaxed max-w-2xl mx-auto font-light opacity-0 animate-fade-in-up delay-200">
+            Browse our curated collection of beauty and wellness services designed for you.
         </p>
     </div>
 </section>
 
-<!-- Main Container -->
-<div class="bg-[#fafafc] min-h-screen pb-24 -mt-8 relative z-20">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <!-- Location Selector Widget -->
-        <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 sm:p-8 mb-12 animate-fade-in-up" style="animation-delay: 0.2s;"
-             x-data="locationSelector()">
-            <form action="{{ route('services.index') }}" method="GET" class="flex flex-col md:flex-row gap-4 items-end">
-                <div class="flex-1 w-full">
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">Select Country</label>
-                    <select name="country_id" x-model="selectedCountry" class="block w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#0f2557]/20 focus:border-[#0f2557] sm:text-sm bg-slate-50 hover:bg-white transition-colors cursor-pointer outline-none">
-                        <option value="">All Locations</option>
-                        <template x-for="country in countries" :key="country.id">
-                            <option :value="country.id" x-text="country.name" :selected="country.id == selectedCountry"></option>
-                        </template>
-                    </select>
-                </div>
-
-                <div class="flex-1 w-full" x-show="selectedCountry" x-transition x-cloak>
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">Select City for Pricing</label>
-                    <select name="city_id" x-model="selectedCity" class="block w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#0f2557]/20 focus:border-[#0f2557] sm:text-sm bg-slate-50 hover:bg-white transition-colors cursor-pointer outline-none">
-                        <option value="">Select a city...</option>
-                        <template x-for="city in availableCities" :key="city.id">
-                            <option :value="city.id" x-text="city.name" :selected="city.id == selectedCity"></option>
-                        </template>
-                    </select>
-                </div>
-
-                <div class="w-full md:w-auto mt-4 md:mt-0">
-                    <button type="submit" class="w-full md:w-auto px-8 py-3 bg-[#0f2557] text-white text-sm font-bold rounded-xl hover:bg-[#0a183d] transition-all shadow-md hover:shadow-lg focus:ring-4 focus:ring-blue-100 flex items-center justify-center gap-2">
-                        View Menu
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-                    </button>
-                </div>
-            </form>
-            
-            @if($selectedCity)
-                <div class="mt-4 pt-4 border-t border-slate-100 flex items-center text-sm text-emerald-600 font-medium">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                    Currently showing pricing for {{ $selectedCity->name }}, {{ $selectedCity->country->name }}.
-                </div>
-            @endif
-        </div>
-
-        <!-- Service Menu Accordions -->
-        <div class="space-y-4" x-data="{ activeAccordion: null }">
-            @php
-                // Group 'spa', 'facial', and 'waxing' together for the frontend
-                $spaGroupSlugs = ['spa', 'facial', 'waxing'];
-                $spaCategories = $categories->filter(fn($c) => in_array($c->slug, $spaGroupSlugs));
-                $otherCategories = $categories->filter(fn($c) => !in_array($c->slug, $spaGroupSlugs));
-                
-                $displayGroups = collect();
-                if ($spaCategories->count() > 0) {
-                    $spaMain = $spaCategories->firstWhere('slug', 'spa') ?? $spaCategories->first();
-                    $displayGroups->push([
-                        'id' => 'spa_group',
-                        'name' => 'Spa & Wellness',
-                        'image_path' => $spaMain->image_path,
-                        'description' => 'Comprehensive spa, facial, and waxing services.',
-                        'total_services' => $spaCategories->sum(fn($c) => $c->services->count()),
-                        'is_group' => true,
-                        'subcategories' => $spaCategories
-                    ]);
-                }
-                foreach ($otherCategories as $cat) {
-                    $displayGroups->push([
-                        'id' => $cat->id,
-                        'name' => $cat->name,
-                        'image_path' => $cat->image_path,
-                        'description' => $cat->description,
-                        'total_services' => $cat->services->count(),
-                        'is_group' => false,
-                        'subcategories' => collect([$cat])
-                    ]);
-                }
-            @endphp
-            
-            @forelse($displayGroups as $group)
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300"
-                     :class="activeAccordion === '{{ $group['id'] }}' ? 'ring-2 ring-[#0f2557]/20 shadow-md' : 'hover:border-slate-300'">
-                    
-                    <!-- Accordion Header -->
-                    <button @click="activeAccordion = activeAccordion === '{{ $group['id'] }}' ? null : '{{ $group['id'] }}'" 
-                            class="w-full px-6 py-5 flex items-center justify-between bg-white hover:bg-slate-50 transition-colors focus:outline-none">
-                        <div class="flex items-center gap-4 text-left">
-                            @if($group['image_path'])
-                                <img src="{{ asset($group['image_path']) }}" alt="{{ $group['name'] }}" class="w-12 h-12 rounded-full object-cover border border-slate-100 shadow-sm hidden sm:block">
-                            @endif
-                            <div>
-                                <h2 class="font-display text-xl font-bold text-slate-900">{{ $group['name'] }}</h2>
-                                <p class="text-sm text-slate-500 font-medium mt-0.5">{{ $group['total_services'] }} Treatments</p>
-                            </div>
-                        </div>
-                        <div class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 transition-transform duration-300 border border-slate-100"
-                             :class="activeAccordion === '{{ $group['id'] }}' ? 'rotate-180 bg-blue-50 text-[#0f2557] border-blue-100' : ''">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                        </div>
-                    </button>
-
-                    <!-- Accordion Content -->
-                    <div x-show="activeAccordion === '{{ $group['id'] }}'" x-transition x-cloak>
-                        <div class="border-t border-slate-100">
-                            @if($group['description'])
-                                <div class="px-6 py-4 bg-slate-50 border-b border-slate-100 text-sm text-slate-600">
-                                    {{ $group['description'] }}
-                                </div>
-                            @endif
-                            
-                            <div class="bg-white" x-data="{ innerAccordion: '{{ $group['is_group'] ? $group['subcategories']->first()->id : '' }}' }">
-                                @foreach($group['subcategories'] as $category)
-                                    
-                                    @if($group['is_group'])
-                                        <button @click="innerAccordion = innerAccordion === '{{ $category->id }}' ? null : '{{ $category->id }}'" 
-                                                class="w-full px-6 py-3 flex items-center justify-between bg-slate-50 hover:bg-slate-100 border-b border-slate-200 transition-colors focus:outline-none">
-                                            <div class="font-bold text-[#0f2557]">{{ $category->name }} ({{ $category->services->count() }})</div>
-                                            <svg class="w-4 h-4 text-slate-400 transition-transform duration-300"
-                                                 :class="innerAccordion === '{{ $category->id }}' ? 'rotate-180' : ''" 
-                                                 fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                                        </button>
-                                    @endif
-
-                                    <div x-show="!{{ $group['is_group'] ? 'true' : 'false' }} || innerAccordion === '{{ $category->id }}'" x-transition x-cloak>
-                                        <div class="overflow-x-auto">
-                                            <table class="w-full text-left border-collapse">
-                                                <thead class="bg-white">
-                                                    <tr>
-                                                        <th class="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider border-b border-slate-100">Treatment</th>
-                                                        <th class="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider border-b border-slate-100 hidden sm:table-cell">Duration</th>
-                                                        <th class="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider border-b border-slate-100 text-right">Price</th>
-                                                        <th class="px-6 py-4 border-b border-slate-100 w-24"></th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody class="divide-y divide-slate-50">
-                                                    @foreach($category->services as $service)
-                                                        <tr class="hover:bg-slate-50/50 transition-colors group">
-                                                            <td class="px-6 py-5">
-                                                                <div class="font-bold text-slate-900 text-base group-hover:text-[#0f2557] transition-colors">{{ $service->name }}</div>
-                                                                <div class="text-sm text-slate-500 mt-1.5 line-clamp-2 max-w-sm">{{ $service->description }}</div>
-                                                                <div class="text-xs font-medium text-slate-500 mt-3 sm:hidden flex items-center bg-slate-100 w-fit px-2 py-1 rounded">
-                                                                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                                                    {{ $service->formatted_duration }}
-                                                                </div>
-                                                            </td>
-                                                            <td class="px-6 py-5 hidden sm:table-cell whitespace-nowrap align-top pt-6">
-                                                                <span class="inline-flex items-center text-sm font-medium text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-md border border-slate-200">
-                                                                    <svg class="w-3.5 h-3.5 mr-1.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                                                    {{ $service->formatted_duration }}
-                                                                </span>
-                                                            </td>
-                                                            <td class="px-6 py-5 text-right align-top pt-6">
-                                                                @if($selectedCity)
-                                                                    @php
-                                                                        $cityService = $service->cities->where('id', $selectedCity->id)->first();
-                                                                        $cityPrice = $cityService ? $cityService->pivot->price_rwf : null;
-                                                                    @endphp
-                                                                    @if($cityPrice)
-                                                                        <div class="font-bold text-[#0f2557] text-lg whitespace-nowrap">
-                                                                            {{ number_format($cityPrice) }} {{ $selectedCity->country->currency ?? 'RWF' }}
-                                                                        </div>
-                                                                    @else
-                                                                        <span class="text-sm text-slate-400 font-normal italic whitespace-nowrap">Not available</span>
-                                                                    @endif
-                                                                @else
-                                                                    @php
-                                                                        // If a country is selected but no city, filter to show only cities in that country
-                                                                        $pricedCities = $service->cities->filter(function($c) use ($selectedCountry) { 
-                                                                            if (!$c->pivot->price_rwf) return false;
-                                                                            if ($selectedCountry && $c->country_id != $selectedCountry->id) return false;
-                                                                            return true;
-                                                                        });
-                                                                    @endphp
-                                                                    @if($pricedCities->count() > 0)
-                                                                        <div class="flex flex-col gap-1.5 text-sm items-end">
-                                                                            @foreach($pricedCities as $city)
-                                                                                <div class="flex justify-end gap-3 whitespace-nowrap">
-                                                                                    <span class="text-slate-500">{{ $city->name }}:</span>
-                                                                                    <span class="font-bold text-[#0f2557]">{{ number_format($city->pivot->price_rwf) }} {{ $city->country->currency ?? 'RWF' }}</span>
-                                                                                </div>
-                                                                            @endforeach
-                                                                        </div>
-                                                                    @else
-                                                                        <span class="text-sm text-slate-400 font-normal italic whitespace-nowrap">Not available in selected location</span>
-                                                                    @endif
-                                                                @endif
-                                                            </td>
-                                                            <td class="px-6 py-5 text-right whitespace-nowrap align-top pt-5">
-                                                                <a href="{{ route('booking.create', ['service' => $service->slug]) }}" 
-                                                                   class="inline-flex items-center justify-center px-5 py-2.5 bg-slate-900 text-white text-sm font-semibold rounded-lg hover:bg-[#0f2557] focus:ring-4 focus:ring-[#0f2557]/20 transition-all shadow-sm group-hover:shadow">
-                                                                    Book
-                                                                </a>
-                                                            </td>
-                                                        </tr>
-                                                    @endforeach
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @empty
-                <div class="text-center py-20 bg-white rounded-3xl border border-slate-100 shadow-sm">
-                    <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                        <svg class="w-10 h-10 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+<!-- Sticky Search & Filter Bar -->
+<div id="sticky-header" class="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-white/20 shadow-lg transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+            <!-- Search Bar & Salon Filter -->
+            <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                <div class="relative w-full sm:w-64 group">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <svg class="h-5 w-5 text-slate-400 group-focus-within:text-[#0f2557] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                     </div>
-                    <h3 class="text-2xl font-bold text-slate-900 mb-2">No Services Available</h3>
-                    <p class="text-slate-500 text-lg max-w-md mx-auto">We are currently updating our premium service menu.</p>
+                    <input type="text" 
+                           id="service-search" 
+                           class="block w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-full text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0f2557]/20 focus:border-[#0f2557] focus:bg-white transition-all" 
+                           placeholder="Search services...">
                 </div>
-            @endforelse
+
+                <form method="GET" action="{{ route('services.index') }}" class="w-full sm:w-auto">
+                    <select name="provider" onchange="this.form.submit()"
+                            class="w-full sm:w-52 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-full text-sm text-slate-700 focus:outline-none focus:border-[#0f2557]">
+                        <option value="">All Salons</option>
+                        @foreach($providers as $provider)
+                            <option value="{{ $provider->slug }}" {{ $selectedProviderSlug === $provider->slug ? 'selected' : '' }}>
+                                {{ $provider->name }} ({{ $provider->district ?? $provider->city }})
+                            </option>
+                        @endforeach
+                    </select>
+                </form>
+            </div>
+
+            <!-- Category Filters -->
+            <div class="w-full md:w-auto overflow-x-auto pb-1 md:pb-0 no-scrollbar">
+                <div class="flex gap-2" id="category-filters">
+                    <button type="button" 
+                            class="filter-pill active whitespace-nowrap px-4 py-2 rounded-full text-sm font-bold bg-[#0f2557] text-white shadow-md transition-all hover:scale-105" 
+                            data-filter="all">
+                        All
+                    </button>
+                    @foreach($services as $category => $categoryServices)
+                        @php $label = $categoryLabels[$category] ?? ucfirst($category); @endphp
+                        <button type="button" 
+                                class="filter-pill whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:border-[#0f2557] hover:text-[#0f2557] transition-all hover:scale-105" 
+                                data-filter="{{ $category }}">
+                            {{ $label }}
+                        </button>
+                    @endforeach
+                </div>
+            </div>
         </div>
     </div>
 </div>
 
-@push('scripts')
-<script>
-    document.addEventListener('alpine:init', () => {
-        Alpine.data('locationSelector', () => ({
-            countries: @json($countries),
-            selectedCountry: '{{ $selectedCity ? $selectedCity->country_id : request('country_id', '') }}',
-            selectedCity: '{{ request('city_id', '') }}',
-            
-            get availableCities() {
-                if (!this.selectedCountry) return [];
-                const country = this.countries.find(c => c.id == this.selectedCountry);
-                return country ? country.cities : [];
-            },
-            
-            init() {
-                this.$watch('selectedCountry', (value) => {
-                    const currentCountryHasSelectedCity = this.availableCities.some(c => c.id == this.selectedCity);
-                    if (!currentCountryHasSelectedCity) {
-                        this.selectedCity = '';
-                    }
-                });
-            }
-        }));
-    });
-</script>
-@endpush
+<!-- Services Grid -->
+<section class="py-12 bg-[#fafafc] min-h-screen">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Results Counter -->
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-lg font-bold text-[#0f2557]">All Treatments</h2>
+            <span class="text-sm text-slate-500 bg-white px-3 py-1 rounded-full border border-slate-100 shadow-sm" id="results-count">
+                Showing all services
+            </span>
+        </div>
+
+        <!-- Grid Container -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="services-grid">
+            @foreach($services as $category => $categoryServices)
+                @foreach($categoryServices as $service)
+                    <div class="service-card group bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col h-full" 
+                         data-name="{{ strtolower($service->name) }}" 
+                         data-category="{{ $category }}">
+                        
+                        <!-- Icon/Header -->
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-blue-50 text-[#0f2557] flex items-center justify-center group-hover:bg-[#0f2557] group-hover:text-white transition-colors duration-300">
+                                @include('components.service-icon', ['icon' => $service->icon])
+                            </div>
+                            <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400 bg-slate-50 px-2 py-1 rounded-md border border-slate-100">
+                                {{ ucfirst($category) }}
+                            </span>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="flex-1">
+                            <h3 class="font-display font-bold text-lg text-[#0f2557] mb-1 group-hover:text-blue-700 transition-colors line-clamp-2">
+                                {{ $service->name }}
+                            </h3>
+                            @if($service->provider)
+                                <p class="text-xs font-medium text-blue-700 mb-2">
+                                    📍 {{ $service->provider->name }} • {{ $service->provider->district ?? $service->provider->city }}
+                                </p>
+                            @endif
+                            <div class="flex items-center text-xs text-slate-500 mb-4 font-medium">
+                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                {{ $service->formatted_duration }}
+                            </div>
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="pt-4 border-t border-slate-50 flex items-center justify-between mt-auto">
+                            <div class="font-bold text-[#0f2557]">
+                                @if($service->price_rwf > 0)
+                                    <span class="price-display" 
+                                          data-rwf="{{ $service->price_rwf }}" 
+                                          data-usd="{{ $service->price_usd }}">
+                                        {{ number_format($service->price_rwf) }} RWF
+                                    </span>
+                                @else
+                                    <span class="text-xs text-slate-500">Variable</span>
+                                @endif
+                            </div>
+                            
+                            <a href="{{ route('booking.create', ['service' => $service->slug]) }}" 
+                               class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-50 text-[#0f2557] group-hover:bg-[#0f2557] group-hover:text-white transition-all transform group-hover:rotate-45 shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                @endforeach
+            @endforeach
+        </div>
+
+        <!-- Empty State -->
+        <div id="no-results" class="hidden text-center py-24">
+            <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </div>
+            <h3 class="text-lg font-medium text-[#0f2557]">No services found</h3>
+            <p class="text-slate-500">Try adjusting your search or filter</p>
+            <button onclick="resetFilters()" class="mt-4 text-blue-600 font-medium hover:underline">Clear all filters</button>
+        </div>
+    </div>
+</section>
+
+<!-- Scroll to Top Button -->
+<button id="scroll-to-top" 
+        class="fixed bottom-6 right-6 z-40 p-3 rounded-full bg-[#0f2557] text-white shadow-xl translate-y-20 opacity-0 transition-all duration-300 hover:bg-blue-800 hover:-translate-y-1 focus:outline-none">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+    </svg>
+</button>
 
 @push('styles')
 <style>
-    [x-cloak] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
     
+    /* Hero Text Animations */
     @keyframes fadeInUp {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
     
     .animate-fade-in-up {
-        opacity: 0;
         animation: fadeInUp 0.8s ease-out forwards;
     }
+    
+    .delay-200 {
+        animation-delay: 0.2s;
+    }
 </style>
+@endpush
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('service-search');
+        const filterPills = document.querySelectorAll('.filter-pill');
+        const cards = document.querySelectorAll('.service-card');
+        const noResults = document.getElementById('no-results');
+        const resultsCountStr = document.getElementById('results-count');
+        const scrollToTopBtn = document.getElementById('scroll-to-top');
+        
+        let activeCategory = 'all';
+        let searchQuery = '';
+
+        // Category Filter
+        filterPills.forEach(pill => {
+            pill.addEventListener('click', () => {
+                // Toggle UI
+                filterPills.forEach(p => {
+                    p.classList.remove('bg-[#0f2557]', 'text-white', 'shadow-md');
+                    p.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+                });
+                
+                pill.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+                pill.classList.add('bg-[#0f2557]', 'text-white', 'shadow-md');
+                
+                activeCategory = pill.dataset.filter;
+                applyFilters();
+            });
+        });
+
+        // Search Filter
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value.toLowerCase().trim();
+            applyFilters();
+        });
+
+        function applyFilters() {
+            let visibleCount = 0;
+            
+            cards.forEach(card => {
+                const name = card.dataset.name;
+                const category = card.dataset.category;
+                
+                const matchesCategory = activeCategory === 'all' || category === activeCategory;
+                const matchesSearch = name.includes(searchQuery);
+                
+                if (matchesCategory && matchesSearch) {
+                    card.classList.remove('hidden');
+                    card.classList.add('flex'); // Ensure flex display is restored
+                    visibleCount++;
+                } else {
+                    card.classList.add('hidden');
+                    card.classList.remove('flex');
+                }
+            });
+
+            // Update UI
+            if (visibleCount === 0) {
+                noResults.classList.remove('hidden');
+            } else {
+                noResults.classList.add('hidden');
+            }
+            
+            resultsCountStr.textContent = `Showing ${visibleCount} service${visibleCount !== 1 ? 's' : ''}`;
+        }
+        
+        window.resetFilters = function() {
+            searchInput.value = '';
+            searchQuery = '';
+            
+            // Click "All" pill programmatically
+            document.querySelector('[data-filter="all"]').click();
+        }
+
+        // Scroll Logic
+        window.addEventListener('scroll', () => {
+            // Sticky Header shadow effect
+            const header = document.getElementById('sticky-header');
+            if (window.scrollY > 100) {
+                header.classList.add('shadow-lg', 'bg-white/95');
+                header.classList.remove('shadow-none', 'bg-white/50');
+            } else {
+                // Optional: make it more transparent when at top if needed
+            }
+
+            // Scroll to Top visibility
+            if (window.scrollY > 500) {
+                scrollToTopBtn.classList.remove('translate-y-20', 'opacity-0');
+            } else {
+                scrollToTopBtn.classList.add('translate-y-20', 'opacity-0');
+            }
+        });
+
+        scrollToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    });
+</script>
 @endpush
 @endsection

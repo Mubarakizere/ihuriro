@@ -10,9 +10,8 @@ class Booking extends Model
 {
     protected $fillable = [
         'booking_reference',
-        'user_id',
         'service_id',
-        'city_id',
+        'provider_id',
         'customer_name',
         'customer_email',
         'customer_phone',
@@ -52,19 +51,11 @@ class Booking extends Model
     }
 
     /**
-     * Get the user who owns the booking
+     * Get the provider for this booking
      */
-    public function user(): BelongsTo
+    public function provider(): BelongsTo
     {
-        return $this->belongsTo(User::class);
-    }
-
-    /**
-     * Get the city where the booking is made
-     */
-    public function city(): BelongsTo
-    {
-        return $this->belongsTo(City::class);
+        return $this->belongsTo(Provider::class);
     }
 
     /**
