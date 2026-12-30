@@ -45,15 +45,29 @@
                     </svg>
                 </button>
             </div>
-            <nav class="flex flex-col gap-4">
-                <a href="{{ route('home') }}" class="text-lg font-medium py-3 border-b border-gray-100 text-[#0f2557]">Home</a>
-                <a href="{{ route('providers.index') }}" class="text-lg font-medium py-3 border-b border-gray-100 text-[#0f2557]">Salons</a>
-                <a href="{{ route('services.index') }}" class="text-lg font-medium py-3 border-b border-gray-100 text-[#0f2557]">Services</a>
-                <a href="{{ route('booking.my-bookings') }}" class="text-lg font-medium py-3 border-b border-gray-100 text-[#0f2557]">My Bookings</a>
-                <a href="https://divahousebeauty.com" target="_blank" class="text-lg font-medium py-3 border-b border-gray-100 text-[#0f2557]">Shopping</a>
-                <a href="{{ route('booking.create') }}" class="text-lg font-medium py-3 border-b border-gray-100 text-[#0f2557]">Book Now</a>
+            <nav class="flex flex-col gap-3">
+                <a href="{{ route('home') }}" class="text-base font-medium py-2.5 border-b border-gray-100 text-[#0f2557]">Home</a>
+                <a href="{{ route('providers.index') }}" class="text-base font-medium py-2.5 border-b border-gray-100 text-[#0f2557]">Salons</a>
+                <a href="{{ route('services.index') }}" class="text-base font-medium py-2.5 border-b border-gray-100 text-[#0f2557]">Services</a>
+                <a href="{{ route('booking.my-bookings') }}" class="text-base font-medium py-2.5 border-b border-gray-100 text-[#0f2557]">My Bookings</a>
+                <a href="https://divahousebeauty.com" target="_blank" class="text-base font-medium py-2.5 border-b border-gray-100 text-[#0f2557]">Shopping</a>
+                <a href="{{ route('booking.create') }}" class="text-base font-medium py-2.5 border-b border-gray-100 text-[#0f2557]">Book Now</a>
             </nav>
-            <div class="mt-8">
+            <div class="mt-6 space-y-3">
+                @guest
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <a href="{{ route('login') }}" class="py-2.5 px-4 text-center text-sm font-semibold text-[#0f2557] border border-slate-200 rounded-lg">Log in</a>
+                        <a href="{{ route('register') }}" class="py-2.5 px-4 text-center text-sm font-semibold text-[#0f2557] bg-slate-100 rounded-lg">Create account</a>
+                    </div>
+                @else
+                    <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                        <span class="text-sm font-semibold text-slate-800 truncate">{{ Auth::user()->name }}</span>
+                        <form method="POST" action="{{ route('logout') }}" class="m-0">
+                            @csrf
+                            <button type="submit" class="text-xs font-semibold text-red-600 bg-transparent border-none cursor-pointer">Log out</button>
+                        </form>
+                    </div>
+                @endguest
                 <a href="{{ route('booking.create') }}" class="btn-primary block text-center">
                     Book Appointment
                 </a>
@@ -68,6 +82,41 @@
             menu.classList.toggle('open');
             document.body.classList.toggle('overflow-hidden');
         }
+
+        // Smart navbar: hide on scroll down, show on scroll up
+        (function () {
+            const navbar = document.getElementById('main-navbar');
+            if (!navbar) return;
+            let lastScrollY = window.scrollY;
+
+            window.addEventListener('scroll', () => {
+                const mobileOpen = document.getElementById('mobile-menu')?.classList.contains('open');
+                if (mobileOpen) return;
+
+                const currentScrollY = window.scrollY;
+                if (currentScrollY > 80 && currentScrollY > lastScrollY) {
+                    navbar.classList.add('-translate-y-full');
+                } else {
+                    navbar.classList.remove('-translate-y-full');
+                }
+
+                if (currentScrollY > 10) {
+                    navbar.classList.add('shadow-sm');
+                } else {
+                    navbar.classList.remove('shadow-sm');
+                }
+
+                lastScrollY = currentScrollY <= 0 ? 0 : currentScrollY;
+            }, { passive: true });
+        })();
+
+        // Close account dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('nav-account-menu');
+            if (menu && !e.target.closest('#nav-account-menu') && !e.target.closest('[onclick*="nav-account-menu"]')) {
+                menu.classList.add('hidden');
+            }
+        });
         
         // Currency toggle
         let currentCurrency = localStorage.getItem('currency') || 'RWF';

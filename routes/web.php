@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProviderController;
@@ -37,6 +38,13 @@ Route::post('/book', [BookingController::class, 'store'])->name('booking.store')
 Route::get('/api/available-slots', [BookingController::class, 'getAvailableSlots'])->name('booking.slots');
 Route::get('/my-bookings', [BookingController::class, 'myBookings'])->name('booking.my-bookings');
 Route::patch('/my-bookings/{booking}/cancel', [BookingController::class, 'cancelClientBooking'])->name('booking.cancel');
+
+// Client / Public Auth
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Admin Auth
 Route::get('/admin/login', [AdminAuthController::class, 'showLoginForm'])->name('admin.login');

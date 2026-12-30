@@ -9,62 +9,73 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    // Login
-    public function showLoginForm()
+    public function showLogin()
     {
+        if (Auth::check()) {
+            return $this->redirectByRole(Auth::user());
+        }
+
         return view('auth.login');
     }
 
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
+            'email' => 'required|email',
+            'password' => 'required',
         ]);
 
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
-            
-            // Redirect admin to admin dashboard if they login via customer form?
-            if (Auth::user()->is_admin) {
-                return redirect()->route('admin.dashboard');
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            $user = Auth::user();
+
+            if ($user->is_active === false) {
+                Auth::logout();
+                return back()->withErrors([
+                    'email' => 'Your account access has been revoked by an administrator.',
+                ])->onlyInput('email');
             }
 
-            return redirect()->route('customer.dashboard');
+            $request->session()->regenerate();
+            return $this->redirectByRole($user);
         }
 
         return back()->withErrors([
             'email' => 'The provided credentials do not match our records.',
-        ]);
+        ])->onlyInput('email');
     }
 
-    // Register
-    public function showRegisterForm()
+    public function showRegister()
     {
+        if (Auth::check()) {
+            return $this->redirectByRole(Auth::user());
+        }
+
         return view('auth.register');
     }
 
     public function register(Request $request)
     {
-        $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email',
+            'password' => 'required|string|min:6|confirmed',
         ]);
 
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'role' => 'customer',
             'is_admin' => false,
+            'is_active' => true,
         ]);
 
         Auth::login($user);
+        $request->session()->regenerate();
 
-        return redirect()->route('customer.dashboard')->with('success', 'Account created successfully!');
+        return redirect()->route('home')->with('success', 'Welcome to IHURIRO! Your account has been created.');
     }
 
-    // Logout
     public function logout(Request $request)
     {
         Auth::logout();
@@ -72,5 +83,16 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('home');
+    }
+
+    private function redirectByRole(User $user)
+    {
+        if ($user->isAdmin()) {
+            return redirect()->intended(route('admin.dashboard'));
+        }
+        if ($user->isProvider()) {
+            return redirect()->intended(route('provider.dashboard'));
+        }
+        return redirect()->intended(route('home'));
     }
 }
