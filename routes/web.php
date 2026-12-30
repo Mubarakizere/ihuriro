@@ -14,6 +14,9 @@ use App\Http\Controllers\Provider\ProviderBookingController;
 use App\Http\Controllers\Provider\ProviderDashboardController;
 use App\Http\Controllers\Provider\ProviderProfileController;
 use App\Http\Controllers\Provider\ProviderServiceController;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
 // Home
@@ -63,3 +66,23 @@ Route::middleware(['provider'])->prefix('provider')->name('provider.')->group(fu
     Route::get('profile', [ProviderProfileController::class, 'edit'])->name('profile.edit');
     Route::put('profile', [ProviderProfileController::class, 'update'])->name('profile.update');
 });
+
+// Protected Auto-Deploy Migration Webhook
+Route::post('/deploy/migrate', function (Request $request) {
+    $expected = (string) config('app.deploy_token');
+    $provided = (string) $request->header('X-Deploy-Token');
+
+    if ($expected === '' || !hash_equals($expected, $provided)) {
+        abort(403, 'Unauthorized deploy token.');
+    }
+
+    Artisan::call('migrate', ['--force' => true]);
+    $migrateOutput = Artisan::output();
+
+    Artisan::call('optimize:clear');
+
+    return response()->json([
+        'success' => true,
+        'migrate' => trim($migrateOutput),
+    ]);
+})->withoutMiddleware([VerifyCsrfToken::class]);
