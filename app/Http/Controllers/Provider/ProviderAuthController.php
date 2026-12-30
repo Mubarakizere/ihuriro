@@ -33,6 +33,13 @@ class ProviderAuthController extends Controller
                 ])->onlyInput('email');
             }
 
+            if ($user->is_active === false) {
+                Auth::logout();
+                return back()->withErrors([
+                    'email' => 'Your account access has been revoked by an administrator.',
+                ])->onlyInput('email');
+            }
+
             if (!$user->provider->is_active) {
                 Auth::logout();
                 return back()->withErrors([

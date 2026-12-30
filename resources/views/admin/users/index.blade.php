@@ -64,6 +64,7 @@
                     <th class="text-left py-3 px-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">User</th>
                     <th class="text-left py-3 px-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Email</th>
                     <th class="text-left py-3 px-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Role</th>
+                    <th class="text-left py-3 px-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Access</th>
                     <th class="text-left py-3 px-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Linked Salon</th>
                     <th class="text-left py-3 px-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Created</th>
                     <th class="text-right py-3 px-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
@@ -99,6 +100,13 @@
                                 {{ $effectiveRole === 'admin' ? 'Super Admin' : ucfirst($effectiveRole) }}
                             </span>
                         </td>
+                        <td class="py-2.5 px-4">
+                            @php $userActive = $user->is_active ?? true; @endphp
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold rounded-md border {{ $userActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200' }}">
+                                <span class="w-1.5 h-1.5 rounded-full {{ $userActive ? 'bg-emerald-500' : 'bg-red-500' }}"></span>
+                                {{ $userActive ? 'Granted' : 'Revoked' }}
+                            </span>
+                        </td>
                         <td class="py-2.5 px-4 text-xs text-slate-600">
                             @if($user->provider)
                                 <a href="{{ route('admin.providers.edit', $user->provider) }}" class="text-[#0f2557] font-medium hover:underline no-underline">
@@ -127,7 +135,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="py-12 text-center text-xs text-slate-400">No users found.</td>
+                        <td colspan="7" class="py-12 text-center text-xs text-slate-400">No users found.</td>
                     </tr>
                 @endforelse
             </tbody>

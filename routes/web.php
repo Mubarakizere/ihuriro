@@ -54,6 +54,7 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     Route::get('bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
     Route::patch('bookings/{booking}/status', [AdminBookingController::class, 'updateStatus'])->name('bookings.update-status');
     Route::resource('users', AdminUserController::class)->except(['show']);
+    Route::patch('users/{user}/toggle-access', [AdminUserController::class, 'toggleAccess'])->name('users.toggle-access');
 });
 
 // Provider Auth

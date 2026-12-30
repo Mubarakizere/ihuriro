@@ -15,6 +15,12 @@ class AdminMiddleware
                 ->with('error', 'Please login as admin to access this area.');
         }
 
+        if (auth()->user()->is_active === false) {
+            auth()->logout();
+            return redirect()->route('admin.login')
+                ->with('error', 'Your account access has been revoked.');
+        }
+
         return $next($request);
     }
 }

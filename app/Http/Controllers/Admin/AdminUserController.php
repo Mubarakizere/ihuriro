@@ -122,4 +122,17 @@ class AdminUserController extends Controller
         return redirect()->route('admin.users.index')
             ->with('success', 'User deleted successfully.');
     }
+
+    public function toggleAccess(User $user)
+    {
+        if (auth()->id() === $user->id) {
+            return back()->with('error', 'You cannot revoke your own Super Admin access.');
+        }
+
+        $newState = !($user->is_active ?? true);
+        $user->update(['is_active' => $newState]);
+
+        $label = $newState ? 'granted' : 'revoked';
+        return back()->with('success', "Access {$label} for {$user->name}.");
+    }
 }

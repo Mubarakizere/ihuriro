@@ -25,10 +25,17 @@ class AdminAuthController extends Controller
         ]);
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            if (!Auth::user()->is_admin) {
+            if (!Auth::user()->is_admin && Auth::user()->role !== 'admin') {
                 Auth::logout();
                 return back()->withErrors([
                     'email' => 'You do not have admin access.',
+                ])->onlyInput('email');
+            }
+
+            if (Auth::user()->is_active === false) {
+                Auth::logout();
+                return back()->withErrors([
+                    'email' => 'Your account access has been revoked.',
                 ])->onlyInput('email');
             }
 

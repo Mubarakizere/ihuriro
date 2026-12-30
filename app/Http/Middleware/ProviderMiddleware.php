@@ -17,6 +17,12 @@ class ProviderMiddleware
                 ->with('error', 'Please login with a service provider account to access this area.');
         }
 
+        if ($user->is_active === false) {
+            auth()->logout();
+            return redirect()->route('provider.login')
+                ->with('error', 'Your account access has been revoked by an administrator.');
+        }
+
         if (!$user->provider->is_active) {
             auth()->logout();
             return redirect()->route('provider.login')
