@@ -30,7 +30,6 @@
                 <ul class="space-y-2.5 text-xs list-none p-0 m-0">
                     <li><a href="https://divahousebeauty.com" target="_blank" class="text-slate-400 hover:text-[#d8b467] no-underline transition-colors">Diva House Shop</a></li>
                     <li><a href="https://academy.divahousebeauty.com" target="_blank" class="text-slate-400 hover:text-[#d8b467] no-underline transition-colors">Beauty Academy</a></li>
-                    <li><a href="{{ route('provider.login') }}" class="text-slate-400 hover:text-white no-underline transition-colors">Provider Portal</a></li>
                     <li><a href="{{ route('login') }}" class="text-slate-400 hover:text-white no-underline transition-colors">Sign In</a></li>
                 </ul>
             </div>
