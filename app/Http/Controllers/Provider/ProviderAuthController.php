@@ -62,6 +62,6 @@ class ProviderAuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('provider.login');
+        return redirect()->route('login');
     }
 }
