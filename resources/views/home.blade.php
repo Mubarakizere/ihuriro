@@ -40,97 +40,76 @@
 @endpush
 
 @section('content')
-<!-- 1. Hero Banner with Smooth Carousel & Quick Salon Finder -->
-<section class="relative bg-[#0d1526] text-white overflow-hidden">
-    <!-- Subtle Atmospheric Backdrop -->
-    <div class="absolute inset-0 z-0">
-        <img src="/images/categories/makeup.png" alt="IHURIRO Salons" class="w-full h-full object-cover opacity-15">
-        <div class="absolute inset-0" style="background: radial-gradient(circle at 20% 25%, rgba(197,155,73,0.14), transparent 50%), linear-gradient(95deg, rgba(13,21,38,0.98) 0%, rgba(13,21,38,0.90) 55%, rgba(13,21,38,0.72) 100%);"></div>
+<!-- 1. Full-Bleed Animated Background Banner -->
+<section class="relative min-h-[78vh] flex items-center bg-[#0d1526] text-white overflow-hidden">
+    <!-- Full-Bleed Background Carousel -->
+    <div class="absolute inset-0 z-0" id="hero-showcase">
+        @foreach([
+            '/images/categories/makeup.png',
+            '/images/categories/hair.png',
+            '/images/categories/lashes.png',
+            '/images/categories/nails.png',
+        ] as $idx => $img)
+            <div class="hero-showcase-slide absolute inset-0 transition-opacity duration-1000 ease-in-out {{ $idx === 0 ? 'opacity-100 hero-slide-active z-10' : 'opacity-0 z-0' }}">
+                <img src="{{ $img }}" alt="IHURIRO Salon Experience" class="w-full h-full object-cover">
+            </div>
+        @endforeach
+        <!-- Clean Dark Overlay for Readability -->
+        <div class="absolute inset-0 z-20" style="background: linear-gradient(90deg, rgba(10,18,34,0.88) 0%, rgba(10,18,34,0.68) 55%, rgba(10,18,34,0.45) 100%);"></div>
     </div>
 
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
-        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <!-- Left: Editorial Copy & Quick Finder -->
-            <div class="lg:col-span-7">
-                <div class="hero-anim hero-anim-1 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#c59b49]/15 border border-[#c59b49]/30 text-[#d8b467] text-[11px] font-semibold tracking-widest uppercase mb-5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#d8b467] animate-pulse"></span>
-                    Rwanda Beauty &amp; Wellness Marketplace
+    <div class="relative z-30 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 w-full">
+        <div class="max-w-2xl">
+            <h1 class="hero-anim hero-anim-1 font-serif-display text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.12] text-white mb-5">
+                Book Top Salons
+                <span class="text-[#d8b467]">Near You</span>
+            </h1>
+
+            <p class="hero-anim hero-anim-2 text-base sm:text-lg text-slate-200 max-w-xl leading-relaxed mb-8">
+                Compare services and transparent RWF / USD prices across partner salons in Kigali, find the studio closest to you, and book your time slot online.
+            </p>
+
+            <!-- Quick Salon Search Bar -->
+            <form method="GET" action="{{ route('providers.index') }}" id="hero-salon-form"
+                  class="hero-anim hero-anim-3 bg-white/95 backdrop-blur p-2 rounded-xl shadow-2xl flex flex-col sm:flex-row gap-2 max-w-xl mb-7">
+                <input type="hidden" name="lat" id="hero-lat">
+                <input type="hidden" name="lng" id="hero-lng">
+                <input type="text" name="search" placeholder="Search salon name, district, or street..."
+                       class="flex-1 px-3.5 py-2.5 bg-transparent text-sm text-slate-900 placeholder-slate-400 focus:outline-none">
+                <div class="flex gap-2">
+                    <button type="button" onclick="heroUseLocation()"
+                            title="Find salons nearest to my GPS location"
+                            class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-[#0f2557] text-xs font-semibold rounded-lg border-none cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span id="hero-geo-label">Near Me</span>
+                    </button>
+                    <button type="submit"
+                            class="px-5 py-2.5 bg-[#c59b49] hover:bg-[#b58b3a] text-white text-xs font-bold tracking-wider uppercase rounded-lg border-none cursor-pointer shrink-0 transition-colors">
+                        Find Salons
+                    </button>
                 </div>
+            </form>
 
-                <h1 class="hero-anim hero-anim-2 font-serif-display text-4xl sm:text-5xl lg:text-[54px] font-semibold leading-[1.12] text-white mb-5">
-                    Discover &amp; Book Top Salons
-                    <span class="relative inline-block text-[#d8b467]">
-                        Near You
-                        <span class="absolute left-0 -bottom-1 w-full h-[2px] bg-[#c59b49]/60 rounded-full"></span>
-                    </span>
-                </h1>
-
-                <p class="hero-anim hero-anim-3 text-base text-slate-300 max-w-xl leading-relaxed mb-8">
-                    Compare services and transparent RWF / USD prices across partner salons in Kigali, find the studio closest to you, and book your time slot online.
-                </p>
-
-                <!-- Quick Salon Search Bar -->
-                <form method="GET" action="{{ route('providers.index') }}" id="hero-salon-form"
-                      class="hero-anim hero-anim-4 bg-white/95 backdrop-blur p-2 rounded-xl shadow-xl flex flex-col sm:flex-row gap-2 max-w-xl mb-6 border border-white/20">
-                    <input type="hidden" name="lat" id="hero-lat">
-                    <input type="hidden" name="lng" id="hero-lng">
-                    <input type="text" name="search" placeholder="Search salon name, district, or street..."
-                           class="flex-1 px-3.5 py-2.5 bg-transparent text-sm text-slate-900 placeholder-slate-400 focus:outline-none">
-                    <div class="flex gap-2">
-                        <button type="button" onclick="heroUseLocation()"
-                                title="Find salons nearest to my GPS location"
-                                class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-[#0f2557] text-xs font-semibold rounded-lg border-none cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition-colors">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            </svg>
-                            <span id="hero-geo-label">Near Me</span>
-                        </button>
-                        <button type="submit"
-                                class="px-5 py-2.5 bg-[#c59b49] hover:bg-[#b58b3a] text-white text-xs font-bold tracking-wider uppercase rounded-lg border-none cursor-pointer shrink-0 transition-all hover:shadow-md">
-                            Find Salons
-                        </button>
-                    </div>
-                </form>
-
-                <div class="hero-anim hero-anim-5 flex flex-wrap items-center gap-6 text-xs text-slate-300">
-                    <a href="{{ route('services.index') }}" class="text-white font-semibold hover:text-[#d8b467] no-underline transition-colors">
-                        Browse All Services →
-                    </a>
-                    <a href="{{ route('booking.create') }}" class="text-slate-300 hover:text-white no-underline transition-colors">
-                        Direct Appointment Booking →
-                    </a>
-                </div>
-            </div>
-
-            <!-- Right: Animated Editorial Carousel Frame -->
-            <div class="hidden lg:block lg:col-span-5 hero-frame-anim">
-                <div class="relative rounded-2xl overflow-hidden border border-white/15 shadow-2xl aspect-[4/5] bg-[#0a1628]" id="hero-showcase">
-                    @foreach([
-                        ['img' => '/images/categories/hair.png', 'tag' => 'Hair & Styling', 'title' => 'Signature Cuts, Braids & Treatments'],
-                        ['img' => '/images/categories/makeup.png', 'tag' => 'Makeup Artistry', 'title' => 'Bridal & Editorial Glam'],
-                        ['img' => '/images/categories/lashes.png', 'tag' => 'Lash Studio', 'title' => 'Classic, Hybrid & Volume Lashes'],
-                        ['img' => '/images/categories/nails.png', 'tag' => 'Nail Care', 'title' => 'Gel Manicure & Luxury Pedicure'],
-                    ] as $idx => $slide)
-                        <div class="hero-showcase-slide absolute inset-0 transition-opacity duration-1000 ease-in-out {{ $idx === 0 ? 'opacity-100 hero-slide-active z-10' : 'opacity-0 z-0' }}">
-                            <img src="{{ $slide['img'] }}" alt="{{ $slide['tag'] }}" class="w-full h-full object-cover">
-                            <div class="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-[#0d1526] via-[#0d1526]/75 to-transparent">
-                                <p class="text-[11px] font-semibold uppercase tracking-widest text-[#d8b467] m-0">{{ $slide['tag'] }}</p>
-                                <p class="font-serif-display text-lg font-medium text-white m-0 mt-1">{{ $slide['title'] }}</p>
-                            </div>
-                        </div>
-                    @endforeach
-
-                    <!-- Slide Indicators -->
-                    <div class="absolute top-4 left-4 right-4 z-20 flex gap-1.5" id="hero-indicators">
-                        @for($i = 0; $i < 4; $i++)
-                            <button type="button" onclick="setHeroSlide({{ $i }})"
-                                    class="hero-dot h-1 flex-1 rounded-full border-none cursor-pointer transition-all {{ $i === 0 ? 'bg-[#d8b467]' : 'bg-white/30' }}"></button>
-                        @endfor
-                    </div>
-                </div>
+            <div class="hero-anim hero-anim-4 flex flex-wrap items-center gap-6 text-xs text-slate-200">
+                <a href="{{ route('services.index') }}" class="text-white font-semibold hover:text-[#d8b467] no-underline transition-colors">
+                    Browse All Services →
+                </a>
+                <a href="{{ route('booking.create') }}" class="text-slate-200 hover:text-white no-underline transition-colors">
+                    Direct Appointment Booking →
+                </a>
             </div>
         </div>
+    </div>
+
+    <!-- Subtle Bottom-Right Slide Dots -->
+    <div class="absolute bottom-6 right-6 sm:right-10 z-30 flex items-center gap-2">
+        @for($i = 0; $i < 4; $i++)
+            <button type="button" onclick="setHeroSlide({{ $i }})" aria-label="Slide {{ $i + 1 }}"
+                    class="hero-dot h-1.5 w-6 rounded-full border-none cursor-pointer transition-all {{ $i === 0 ? 'bg-[#d8b467]' : 'bg-white/30 hover:bg-white/50' }}"></button>
+        @endfor
     </div>
 </section>
 
