@@ -106,20 +106,23 @@
                             </form>
                         </td>
                         <td class="py-2.5 px-4 text-right">
+                            @php
+                                $bookingModalData = [
+                                    'ref' => $booking->booking_reference,
+                                    'client' => $booking->customer_name,
+                                    'email' => $booking->customer_email,
+                                    'phone' => $booking->customer_phone,
+                                    'provider' => $booking->provider->name ?? '—',
+                                    'service' => $booking->service->name ?? '—',
+                                    'date' => $booking->formatted_date,
+                                    'time' => $booking->formatted_time,
+                                    'price' => number_format($booking->total_price_rwf) . ' RWF',
+                                    'status' => ucfirst($booking->status),
+                                    'notes' => $booking->notes ?: 'No special notes',
+                                ];
+                            @endphp
                             <button type="button"
-                                    onclick='openBookingModal(@json([
-                                        "ref" => $booking->booking_reference,
-                                        "client" => $booking->customer_name,
-                                        "email" => $booking->customer_email,
-                                        "phone" => $booking->customer_phone,
-                                        "provider" => $booking->provider->name ?? "—",
-                                        "service" => $booking->service->name ?? "—",
-                                        "date" => $booking->formatted_date,
-                                        "time" => $booking->formatted_time,
-                                        "price" => number_format($booking->total_price_rwf) . " RWF",
-                                        "status" => ucfirst($booking->status),
-                                        "notes" => $booking->notes ?: "No special notes",
-                                    ]))'
+                                    onclick='openBookingModal(@json($bookingModalData))'
                                     class="px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 cursor-pointer">
                                 View
                             </button>
