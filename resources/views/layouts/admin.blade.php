@@ -127,6 +127,15 @@
                             </span>
                         @endif
                     </a>
+
+                    <a href="{{ route('admin.users.index') }}"
+                       class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors no-underline
+                       {{ request()->routeIs('admin.users.*') ? 'bg-slate-800/90 text-white' : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/40' }}">
+                        <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.users.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span>Users</span>
+                    </a>
                 </div>
             </div>
 
