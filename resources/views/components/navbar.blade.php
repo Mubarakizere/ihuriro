@@ -69,12 +69,6 @@
 
                 <!-- Right Side -->
                 <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
-                    <!-- Currency Toggle -->
-                    <div class="hidden xl:flex currency-toggle">
-                        <button class="currency-btn active" data-currency="RWF" onclick="setCurrency('RWF')">RWF</button>
-                        <button class="currency-btn" data-currency="USD" onclick="setCurrency('USD')">USD</button>
-                    </div>
-
                     @guest
                         <a href="{{ route('login') }}"
                            class="hidden md:inline-flex items-center px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#0f2557] transition-colors no-underline">
