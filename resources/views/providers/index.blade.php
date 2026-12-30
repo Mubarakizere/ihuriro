@@ -4,9 +4,8 @@
 @section('description', 'Find nearby beauty salons and wellness providers across Rwanda, compare prices, and book your appointment.')
 
 @push('styles')
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-    .font-serif-display { font-family: 'Playfair Display', Georgia, serif; }
+    .font-serif-display { font-family: 'Outfit', sans-serif; }
 </style>
 @endpush
 

@@ -4,9 +4,7 @@
 @section('description', 'Explore beauty and wellness services across Rwanda and Kenya, compare salon prices, and book online.')
 
 @push('styles')
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-    .font-serif-display { font-family: 'Playfair Display', Georgia, serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 </style>
@@ -22,8 +20,8 @@
 
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
         <div class="max-w-2xl mb-8">
-            <h1 class="font-serif-display text-3xl sm:text-5xl font-semibold text-white mb-3">
-                Services &amp; <span class="text-[#d8b467]">Pricing</span>
+            <h1 class="font-display text-3xl sm:text-5xl font-bold text-white mb-3">
+                Our <span class="text-[#d8b467]">Services</span>
             </h1>
             <p class="text-sm sm:text-base text-slate-300 leading-relaxed m-0">
                 Browse treatments by country, city, or partner salon and book your preferred time slot.

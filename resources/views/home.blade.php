@@ -3,9 +3,8 @@
 @section('title', 'IHURIRO - Book Beauty & Wellness Salons Across Rwanda')
 
 @push('styles')
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-    .font-serif-display { font-family: 'Playfair Display', Georgia, serif; }
+    .font-serif-display { font-family: 'Outfit', sans-serif; }
 
     @keyframes heroFadeUp {
         from { opacity: 0; transform: translateY(18px); }
