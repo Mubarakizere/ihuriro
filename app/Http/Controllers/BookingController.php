@@ -194,7 +194,8 @@ class BookingController extends Controller
     public function myBookings(Request $request)
     {
         $bookings = collect();
-        $searched = $request->filled('email') || $request->filled('reference');
+        $authEmail = auth()->check() ? auth()->user()->email : null;
+        $searched = $request->filled('email') || $request->filled('reference') || $authEmail !== null;
 
         if ($searched) {
             $query = Booking::with(['service', 'provider'])->latest();
@@ -203,14 +204,19 @@ class BookingController extends Controller
                 $query->where('booking_reference', strtoupper(trim($request->reference)));
             }
 
-            if ($request->filled('email')) {
-                $query->where('customer_email', strtolower(trim($request->email)));
+            $lookupEmail = $request->filled('email') ? $request->email : $authEmail;
+            if ($lookupEmail) {
+                $query->where('customer_email', strtolower(trim($lookupEmail)));
+            }
+
+            if ($request->filled('status')) {
+                $query->where('status', $request->status);
             }
 
             $bookings = $query->get();
         }
 
-        return view('booking.my-bookings', compact('bookings', 'searched'));
+        return view('booking.my-bookings', compact('bookings', 'searched', 'authEmail'));
     }
 
     /**
