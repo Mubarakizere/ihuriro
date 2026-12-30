@@ -39,7 +39,7 @@
         <select name="category" style="padding:0.625rem 1rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:0.75rem; font-size:0.875rem; outline:none;">
             <option value="">All Categories</option>
             @foreach($categories as $cat)
-                <option value="{{ $cat }}" {{ request('category') == $cat ? 'selected' : '' }}>{{ ucfirst($cat) }}</option>
+                <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
             @endforeach
         </select>
         <button type="submit" style="padding:0.625rem 1.25rem; background:#f1f5f9; color:#475569; font-size:0.875rem; font-weight:500; border-radius:0.75rem; border:1px solid #e2e8f0; cursor:pointer;">
@@ -85,7 +85,7 @@
                         </td>
                         <td style="padding:1rem 1.25rem;">
                             <span style="display:inline-flex; padding:0.25rem 0.625rem; font-size:0.75rem; font-weight:500; border-radius:0.5rem; background:#f1f5f9; color:#475569;">
-                                {{ ucfirst($service->category) }}
+                                {{ $service->category?->name ?? '—' }}
                             </span>
                         </td>
                         <td style="padding:1rem 1.25rem; font-size:0.875rem; color:#475569;">{{ $service->formatted_duration }}</td>

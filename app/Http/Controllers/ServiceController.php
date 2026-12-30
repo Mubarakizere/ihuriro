@@ -13,7 +13,7 @@ class ServiceController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Service::with('provider')
+        $query = Service::with(['provider', 'category'])
             ->active()
             ->whereHas('provider', fn ($q) => $q->active())
             ->orderBy('sort_order');
@@ -22,7 +22,7 @@ class ServiceController extends Controller
             $query->whereHas('provider', fn ($q) => $q->where('slug', $request->provider));
         }
 
-        $services = $query->get()->groupBy('category');
+        $services = $query->get()->groupBy(fn ($s) => $s->category?->slug ?? 'general');
         $providers = Provider::active()->orderBy('name')->get();
         $selectedProviderSlug = $request->get('provider');
         
@@ -44,11 +44,11 @@ class ServiceController extends Controller
      */
     public function show(string $slug)
     {
-        $service = Service::with('provider')->where('slug', $slug)->active()->firstOrFail();
+        $service = Service::with(['provider', 'category'])->where('slug', $slug)->active()->firstOrFail();
         
-        $relatedServices = Service::with('provider')
+        $relatedServices = Service::with(['provider', 'category'])
             ->active()
-            ->where('category', $service->category)
+            ->where('category_id', $service->category_id)
             ->where('id', '!=', $service->id)
             ->take(3)
             ->get();

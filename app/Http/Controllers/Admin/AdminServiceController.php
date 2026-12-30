@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Provider;
 use App\Models\Service;
 use Illuminate\Http\Request;
@@ -12,14 +13,14 @@ class AdminServiceController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Service::with('provider');
+        $query = Service::with(['provider', 'category']);
 
         if ($request->filled('search')) {
             $query->where('name', 'like', '%' . $request->search . '%');
         }
 
         if ($request->filled('category')) {
-            $query->where('category', $request->category);
+            $query->where('category_id', $request->category);
         }
 
         if ($request->filled('provider_id')) {
@@ -27,7 +28,7 @@ class AdminServiceController extends Controller
         }
 
         $services = $query->orderBy('sort_order')->paginate(15);
-        $categories = Service::distinct()->pluck('category');
+        $categories = Category::orderBy('name')->get();
         $providers = Provider::orderBy('name')->get();
 
         return view('admin.services.index', compact('services', 'categories', 'providers'));
@@ -35,7 +36,7 @@ class AdminServiceController extends Controller
 
     public function create()
     {
-        $categories = Service::distinct()->pluck('category');
+        $categories = Category::orderBy('name')->get();
         $providers = Provider::orderBy('name')->get();
         return view('admin.services.create', compact('categories', 'providers'));
     }
@@ -46,7 +47,7 @@ class AdminServiceController extends Controller
             'provider_id' => 'required|exists:providers,id',
             'name' => 'required|string|max:255',
             'description' => 'required|string',
-            'category' => 'required|string|max:100',
+            'category_id' => 'required|exists:categories,id',
             'duration_minutes' => 'required|integer|min:1',
             'price_rwf' => 'required|numeric|min:0',
             'icon' => 'nullable|string|max:50',
@@ -72,7 +73,7 @@ class AdminServiceController extends Controller
 
     public function edit(Service $service)
     {
-        $categories = Service::distinct()->pluck('category');
+        $categories = Category::orderBy('name')->get();
         $providers = Provider::orderBy('name')->get();
         return view('admin.services.edit', compact('service', 'categories', 'providers'));
     }
@@ -83,7 +84,7 @@ class AdminServiceController extends Controller
             'provider_id' => 'required|exists:providers,id',
             'name' => 'required|string|max:255',
             'description' => 'required|string',
-            'category' => 'required|string|max:100',
+            'category_id' => 'required|exists:categories,id',
             'duration_minutes' => 'required|integer|min:1',
             'price_rwf' => 'required|numeric|min:0',
             'icon' => 'nullable|string|max:50',

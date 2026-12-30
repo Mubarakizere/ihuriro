@@ -20,14 +20,14 @@
             </div>
 
             <div class="mb-5">
-                <label for="category" class="block text-sm font-semibold text-slate-700 mb-2">Category *</label>
-                <select id="category" name="category" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                <label for="category_id" class="block text-sm font-semibold text-slate-700 mb-2">Category *</label>
+                <select id="category_id" name="category_id" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm">
                     <option value="">Select a category</option>
                     @foreach($categories as $cat)
-                        <option value="{{ $cat }}" {{ old('category') == $cat ? 'selected' : '' }}>{{ ucfirst($cat) }}</option>
+                        <option value="{{ $cat->id }}" {{ old('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                     @endforeach
                 </select>
-                @error('category') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                @error('category_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
 
             <div class="mb-5">

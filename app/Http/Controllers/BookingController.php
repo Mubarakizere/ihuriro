@@ -19,12 +19,12 @@ class BookingController extends Controller
     public function create(Request $request)
     {
         $providers = Provider::active()->orderBy('name')->get();
-        $services = Service::with('provider')
+        $services = Service::with(['provider', 'category'])
             ->active()
             ->whereHas('provider', fn ($q) => $q->active())
             ->orderBy('sort_order')
             ->get()
-            ->groupBy('category');
+            ->groupBy(fn ($s) => $s->category?->slug ?? 'general');
 
         $selectedServiceSlug = $request->get('service');
         $selectedService = $selectedServiceSlug

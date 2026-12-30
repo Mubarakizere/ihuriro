@@ -43,23 +43,15 @@
 
             <!-- Category -->
             <div class="mb-5">
-                <label for="category" class="block text-sm font-semibold text-slate-700 mb-2">Category *</label>
-                <select id="category" name="category" required
+                <label for="category_id" class="block text-sm font-semibold text-slate-700 mb-2">Category *</label>
+                <select id="category_id" name="category_id" required
                         class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0f2557]/20 focus:border-[#0f2557] transition-all">
                     <option value="">Select a category</option>
                     @foreach($categories as $cat)
-                        <option value="{{ $cat }}" {{ old('category') == $cat ? 'selected' : '' }}>{{ ucfirst($cat) }}</option>
+                        <option value="{{ $cat->id }}" {{ old('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                     @endforeach
-                    <option value="" disabled>────────────</option>
-                    <option value="waxing">Waxing</option>
-                    <option value="makeup">Makeup</option>
-                    <option value="lashes">Lashes</option>
-                    <option value="nails">Nails</option>
-                    <option value="hair">Hair</option>
-                    <option value="tattoo">Tattoo</option>
-                    <option value="piercing">Piercing</option>
                 </select>
-                @error('category') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                @error('category_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
 
             <!-- Description -->

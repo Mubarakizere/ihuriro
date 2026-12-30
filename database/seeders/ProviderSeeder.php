@@ -2,11 +2,13 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\Provider;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class ProviderSeeder extends Seeder
@@ -167,17 +169,31 @@ class ProviderSeeder extends Seeder
             ],
         ];
 
+        $usesCategoryId = Schema::hasColumn('services', 'category_id');
+
         foreach ($sampleServices as $providerId => $services) {
             $provider = Provider::find($providerId);
             foreach ($services as $svc) {
                 $slug = Str::slug($svc['name'] . '-' . $provider->slug);
-                Service::updateOrCreate(
-                    ['slug' => $slug],
-                    array_merge($svc, [
-                        'provider_id' => $providerId,
-                        'is_active' => true,
-                    ])
-                );
+                $categorySlug = $svc['category'];
+                unset($svc['category']);
+
+                $data = array_merge($svc, [
+                    'provider_id' => $providerId,
+                    'is_active' => true,
+                ]);
+
+                if ($usesCategoryId) {
+                    $category = Category::firstOrCreate(
+                        ['slug' => $categorySlug],
+                        ['name' => ucfirst($categorySlug)]
+                    );
+                    $data['category_id'] = $category->id;
+                } else {
+                    $data['category'] = $categorySlug;
+                }
+
+                Service::updateOrCreate(['slug' => $slug], $data);
             }
         }
     }

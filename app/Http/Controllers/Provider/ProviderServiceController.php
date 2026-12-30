@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Provider;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -12,25 +13,25 @@ class ProviderServiceController extends Controller
     public function index(Request $request)
     {
         $provider = auth()->user()->provider;
-        $query = $provider->services();
+        $query = $provider->services()->with('category');
 
         if ($request->filled('search')) {
             $query->where('name', 'like', '%' . $request->search . '%');
         }
 
         if ($request->filled('category')) {
-            $query->where('category', $request->category);
+            $query->where('category_id', $request->category);
         }
 
         $services = $query->orderBy('sort_order')->paginate(15);
-        $categories = ['waxing', 'makeup', 'lashes', 'nails', 'hair', 'tattoo', 'piercing'];
+        $categories = Category::orderBy('name')->get();
 
         return view('provider.services.index', compact('provider', 'services', 'categories'));
     }
 
     public function create()
     {
-        $categories = ['waxing', 'makeup', 'lashes', 'nails', 'hair', 'tattoo', 'piercing'];
+        $categories = Category::orderBy('name')->get();
         return view('provider.services.create', compact('categories'));
     }
 
@@ -41,7 +42,7 @@ class ProviderServiceController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'required|string',
-            'category' => 'required|string|max:100',
+            'category_id' => 'required|exists:categories,id',
             'duration_minutes' => 'required|integer|min:1',
             'price_rwf' => 'required|numeric|min:0',
             'icon' => 'nullable|string|max:50',
@@ -72,7 +73,7 @@ class ProviderServiceController extends Controller
         $provider = auth()->user()->provider;
         abort_if($service->provider_id !== $provider->id, 403);
 
-        $categories = ['waxing', 'makeup', 'lashes', 'nails', 'hair', 'tattoo', 'piercing'];
+        $categories = Category::orderBy('name')->get();
         return view('provider.services.edit', compact('service', 'categories'));
     }
 
@@ -84,7 +85,7 @@ class ProviderServiceController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'required|string',
-            'category' => 'required|string|max:100',
+            'category_id' => 'required|exists:categories,id',
             'duration_minutes' => 'required|integer|min:1',
             'price_rwf' => 'required|numeric|min:0',
             'icon' => 'nullable|string|max:50',

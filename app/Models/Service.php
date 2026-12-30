@@ -13,7 +13,7 @@ class Service extends Model
         'name',
         'slug',
         'description',
-        'category',
+        'category_id',
         'duration_minutes',
         'price_rwf',
         'image',
@@ -84,6 +84,14 @@ class Service extends Model
     public function scopeByCategory($query, string $category)
     {
         return $query->where('category', $category);
+    }
+
+    /**
+     * Get the category that owns this service
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
     }
 
     /**

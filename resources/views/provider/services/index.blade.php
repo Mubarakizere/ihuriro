@@ -22,7 +22,7 @@
         <select name="category" class="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
             <option value="">All Categories</option>
             @foreach($categories as $cat)
-                <option value="{{ $cat }}" {{ request('category') == $cat ? 'selected' : '' }}>{{ ucfirst($cat) }}</option>
+                <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
             @endforeach
         </select>
         <button type="submit" class="px-5 py-2.5 bg-slate-100 text-slate-700 text-sm font-medium rounded-xl border border-slate-200 cursor-pointer">
@@ -48,7 +48,7 @@
                 @forelse($services as $service)
                     <tr class="border-b border-slate-100">
                         <td class="py-4 px-5 font-semibold text-slate-800 text-sm">{{ $service->name }}</td>
-                        <td class="py-4 px-5 text-sm text-slate-600">{{ ucfirst($service->category) }}</td>
+                        <td class="py-4 px-5 text-sm text-slate-600">{{ $service->category?->name ?? '—' }}</td>
                         <td class="py-4 px-5 text-sm text-slate-600">{{ $service->formatted_duration }}</td>
                         <td class="py-4 px-5 text-sm font-semibold text-[#0f2557]">{{ number_format($service->price_rwf) }} RWF</td>
                         <td class="py-4 px-5 text-center">

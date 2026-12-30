@@ -54,10 +54,11 @@ class ProviderController extends Controller
             ->firstOrFail();
 
         $services = $provider->services()
+            ->with('category')
             ->active()
             ->orderBy('sort_order')
             ->get()
-            ->groupBy('category');
+            ->groupBy(fn ($s) => $s->category?->slug ?? 'general');
 
         $categoryLabels = [
             'waxing' => 'Waxing Services',

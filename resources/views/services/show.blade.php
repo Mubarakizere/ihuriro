@@ -44,7 +44,7 @@
             <div>
                 <!-- Category Badge -->
                 <span class="inline-block px-4 py-1 bg-blue-50 rounded-full text-[#0f2557] text-sm font-medium mb-4 capitalize border border-blue-100">
-                    {{ str_replace('_', ' ', $service->category) }}
+                    {{ $service->category?->name ?? 'Service' }}
                 </span>
                 
                 <h1 class="font-display text-4xl sm:text-5xl font-bold text-[#0f2557] mb-6">
