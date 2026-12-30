@@ -46,6 +46,7 @@ Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->name('admi
 // Admin Protected Routes
 Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/search', [DashboardController::class, 'globalSearch'])->name('search');
     Route::resource('providers', AdminProviderController::class)->except(['show']);
     Route::patch('providers/{provider}/toggle-active', [AdminProviderController::class, 'toggleActive'])->name('providers.toggle-active');
     Route::resource('services', AdminServiceController::class);

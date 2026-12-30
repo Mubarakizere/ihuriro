@@ -7,8 +7,10 @@ use App\Models\Booking;
 use App\Models\Category;
 use App\Models\Provider;
 use App\Models\Service;
+use App\Models\User;
 use App\Models\Visit;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -149,5 +151,64 @@ class DashboardController extends Controller
             'topPages',
             'recentBookings'
         ));
+    }
+
+    public function globalSearch(Request $request)
+    {
+        $q = trim((string) $request->get('q', ''));
+        if (strlen($q) < 2) {
+            return response()->json(['results' => []]);
+        }
+
+        $providers = Provider::where('name', 'like', "%{$q}%")
+            ->orWhere('district', 'like', "%{$q}%")
+            ->take(4)
+            ->get()
+            ->map(fn ($p) => [
+                'type' => 'Provider',
+                'title' => $p->name,
+                'subtitle' => ($p->district ? $p->district . ', ' : '') . $p->city,
+                'url' => route('admin.providers.edit', $p),
+            ]);
+
+        $services = Service::with('provider')
+            ->where('name', 'like', "%{$q}%")
+            ->take(4)
+            ->get()
+            ->map(fn ($s) => [
+                'type' => 'Service',
+                'title' => $s->name,
+                'subtitle' => ($s->provider->name ?? 'Unassigned') . ' • ' . number_format($s->price_rwf) . ' RWF',
+                'url' => route('admin.services.edit', $s),
+            ]);
+
+        $bookings = Booking::with('provider')
+            ->where('booking_reference', 'like', "%{$q}%")
+            ->orWhere('customer_name', 'like', "%{$q}%")
+            ->orWhere('customer_phone', 'like', "%{$q}%")
+            ->latest()
+            ->take(4)
+            ->get()
+            ->map(fn ($b) => [
+                'type' => 'Booking',
+                'title' => $b->booking_reference . ' — ' . $b->customer_name,
+                'subtitle' => ($b->provider->name ?? '—') . ' • ' . ucfirst($b->status),
+                'url' => route('admin.bookings.index', ['search' => $b->booking_reference]),
+            ]);
+
+        $users = User::where('name', 'like', "%{$q}%")
+            ->orWhere('email', 'like', "%{$q}%")
+            ->take(4)
+            ->get()
+            ->map(fn ($u) => [
+                'type' => 'User',
+                'title' => $u->name,
+                'subtitle' => $u->email,
+                'url' => route('admin.users.edit', $u),
+            ]);
+
+        return response()->json([
+            'results' => $providers->concat($services)->concat($bookings)->concat($users)->values(),
+        ]);
     }
 }

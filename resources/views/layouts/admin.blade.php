@@ -187,18 +187,100 @@
     <!-- Main Wrapper -->
     <div class="lg:pl-[248px] min-h-screen flex flex-col">
         <!-- Top Bar -->
-        <header class="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between">
-            <div class="flex items-center gap-3">
+        <header class="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4">
+            <!-- Left: Mobile Menu + Breadcrumb -->
+            <div class="flex items-center gap-3 min-w-0">
                 <button onclick="toggleSidebar()" class="lg:hidden p-2 -ml-2 rounded-lg text-slate-600 hover:bg-slate-100 bg-transparent border-none cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                     </svg>
                 </button>
-                <span class="text-sm font-semibold text-slate-800">@yield('page-title', 'Dashboard')</span>
+                <div class="hidden sm:flex items-center gap-1.5 text-xs text-slate-400 truncate">
+                    <span>Admin</span>
+                    <span>/</span>
+                    <span class="font-semibold text-slate-800 truncate">@yield('page-title', 'Dashboard')</span>
+                </div>
             </div>
 
-            <div class="flex items-center gap-3 text-xs text-slate-500">
-                <span class="hidden sm:inline">{{ now()->format('D, M j, Y') }}</span>
+            <!-- Center: Global Command Search (Ctrl+K) -->
+            <div class="relative flex-1 max-w-md">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input type="text" id="global-admin-search" autocomplete="off"
+                       placeholder="Search providers, services, bookings, users..."
+                       class="w-full pl-9 pr-14 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0f2557] transition-colors">
+                <kbd class="hidden md:inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 bg-white border border-slate-200 rounded absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
+                    Ctrl K
+                </kbd>
+
+                <!-- Search Results Dropdown -->
+                <div id="global-search-results" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden z-50 max-h-80 overflow-y-auto"></div>
+            </div>
+
+            <!-- Right: Quick Actions, Pending Bell, Live Site, Account -->
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Quick + New Dropdown -->
+                <div class="relative">
+                    <button type="button" onclick="toggleDropdown('quick-create-menu')"
+                            class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#0f2557] text-white text-xs font-semibold rounded-lg hover:bg-[#1a3a7a] border-none cursor-pointer transition-colors">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <span class="hidden sm:inline">New</span>
+                    </button>
+                    <div id="quick-create-menu" class="hidden absolute right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50">
+                        <a href="{{ route('admin.providers.create') }}" class="block px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 no-underline">New Provider</a>
+                        <a href="{{ route('admin.services.create') }}" class="block px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 no-underline">New Service</a>
+                        <a href="{{ route('admin.users.create') }}" class="block px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 no-underline">New User</a>
+                    </div>
+                </div>
+
+                <!-- Pending Bookings Notification -->
+                <a href="{{ route('admin.bookings.index', ['status' => 'pending']) }}" title="Pending Bookings"
+                   class="relative p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors no-underline">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                    </svg>
+                    @if($pendingBookingsCount > 0)
+                        <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500"></span>
+                    @endif
+                </a>
+
+                <!-- View Live Site -->
+                <a href="{{ route('home') }}" target="_blank" title="View Live Website"
+                   class="hidden sm:inline-flex p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors no-underline">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                    </svg>
+                </a>
+
+                <!-- Profile Menu -->
+                <div class="relative pl-1 border-l border-slate-200">
+                    <button type="button" onclick="toggleDropdown('topbar-user-menu')"
+                            class="flex items-center gap-2 p-1 rounded-lg hover:bg-slate-100 bg-transparent border-none cursor-pointer transition-colors">
+                        <div class="w-7 h-7 rounded-md bg-[#0f2557] text-white flex items-center justify-center text-[11px] font-semibold">
+                            {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
+                        </div>
+                        <svg class="w-3.5 h-3.5 text-slate-400 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div id="topbar-user-menu" class="hidden absolute right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50">
+                        <div class="px-3.5 py-2 border-b border-slate-100">
+                            <p class="text-xs font-semibold text-slate-900 truncate m-0">{{ Auth::user()->name }}</p>
+                            <p class="text-[11px] text-slate-400 truncate m-0">{{ Auth::user()->email }}</p>
+                        </div>
+                        <a href="{{ route('admin.users.edit', Auth::user()) }}" class="block px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 no-underline">My Account</a>
+                        <a href="{{ route('admin.users.index') }}" class="block px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 no-underline">Manage Users</a>
+                        <form method="POST" action="{{ route('admin.logout') }}" class="m-0 border-t border-slate-100 mt-1 pt-1">
+                            @csrf
+                            <button type="submit" class="w-full text-left px-3.5 py-2 text-xs font-medium text-red-600 hover:bg-red-50 bg-transparent border-none cursor-pointer">
+                                Sign Out
+                            </button>
+                        </form>
+                    </div>
+                </div>
             </div>
         </header>
 
@@ -231,6 +313,79 @@
             document.getElementById('sidebar').classList.toggle('open');
             document.getElementById('sidebar-overlay').classList.toggle('hidden');
         }
+
+        function toggleDropdown(id) {
+            ['quick-create-menu', 'topbar-user-menu'].forEach(menuId => {
+                const el = document.getElementById(menuId);
+                if (!el) return;
+                if (menuId === id) {
+                    el.classList.toggle('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#quick-create-menu') && !e.target.closest('[onclick*="quick-create-menu"]')) {
+                document.getElementById('quick-create-menu')?.classList.add('hidden');
+            }
+            if (!e.target.closest('#topbar-user-menu') && !e.target.closest('[onclick*="topbar-user-menu"]')) {
+                document.getElementById('topbar-user-menu')?.classList.add('hidden');
+            }
+            if (!e.target.closest('#global-admin-search') && !e.target.closest('#global-search-results')) {
+                document.getElementById('global-search-results')?.classList.add('hidden');
+            }
+        });
+
+        // Ctrl+K / Cmd+K shortcut for global search
+        const searchInput = document.getElementById('global-admin-search');
+        const searchBox = document.getElementById('global-search-results');
+        let searchTimer = null;
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                searchInput?.focus();
+            } else if (e.key === 'Escape') {
+                searchBox?.classList.add('hidden');
+                document.getElementById('quick-create-menu')?.classList.add('hidden');
+                document.getElementById('topbar-user-menu')?.classList.add('hidden');
+            }
+        });
+
+        searchInput?.addEventListener('input', () => {
+            clearTimeout(searchTimer);
+            const q = searchInput.value.trim();
+            if (q.length < 2) {
+                searchBox.classList.add('hidden');
+                return;
+            }
+            searchTimer = setTimeout(async () => {
+                try {
+                    const res = await fetch(`{{ route('admin.search') }}?q=${encodeURIComponent(q)}`, {
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    const data = await res.json();
+                    if (!data.results || data.results.length === 0) {
+                        searchBox.innerHTML = '<div class="px-4 py-3 text-xs text-slate-400">No matching results found.</div>';
+                    } else {
+                        searchBox.innerHTML = data.results.map(item => `
+                            <a href="${item.url}" class="flex items-center justify-between px-3.5 py-2.5 hover:bg-slate-50 border-b border-slate-100 last:border-0 no-underline">
+                                <div class="min-w-0 pr-3">
+                                    <div class="text-xs font-semibold text-slate-900 truncate">${item.title}</div>
+                                    <div class="text-[11px] text-slate-400 truncate">${item.subtitle}</div>
+                                </div>
+                                <span class="px-2 py-0.5 text-[10px] font-semibold rounded bg-slate-100 text-slate-600 shrink-0">${item.type}</span>
+                            </a>
+                        `).join('');
+                    }
+                    searchBox.classList.remove('hidden');
+                } catch (err) {
+                    searchBox.classList.add('hidden');
+                }
+            }, 220);
+        });
     </script>
 
     @stack('scripts')
