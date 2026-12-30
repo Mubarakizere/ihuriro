@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Service extends Model
@@ -92,6 +93,33 @@ class Service extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * Get the cities where this service is offered with custom pricing
+     */
+    public function cities(): BelongsToMany
+    {
+        return $this->belongsToMany(City::class, 'city_service')
+            ->withPivot('price_rwf')
+            ->withTimestamps();
+    }
+
+    /**
+     * Get price for a specific city
+     */
+    public function getPriceForCity(?City $city): float
+    {
+        if (!$city) {
+            return (float) ($this->price_rwf ?? 0);
+        }
+
+        $cityService = $this->cities->firstWhere('id', $city->id);
+        if ($cityService && $cityService->pivot->price_rwf !== null) {
+            return (float) $cityService->pivot->price_rwf;
+        }
+
+        return (float) ($this->price_rwf ?? 0);
     }
 
     /**
