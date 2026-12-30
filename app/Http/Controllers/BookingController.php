@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\City;
 use App\Models\Provider;
 use App\Models\Service;
 use Carbon\Carbon;
@@ -18,13 +19,41 @@ class BookingController extends Controller
      */
     public function create(Request $request)
     {
-        $providers = Provider::active()->orderBy('name')->get();
-        $services = Service::with(['provider', 'category'])
-            ->active()
-            ->whereHas('provider', fn ($q) => $q->active())
-            ->orderBy('sort_order')
+        $cityCurrencies = City::with('country')
             ->get()
-            ->groupBy(fn ($s) => $s->category?->slug ?? 'general');
+            ->mapWithKeys(fn ($c) => [strtolower($c->name) => $c->country?->currency ?? 'RWF']);
+
+        $providers = Provider::active()
+            ->with(['services' => fn ($q) => $q->active()->with('category')->orderBy('sort_order')->orderBy('name')])
+            ->orderBy('name')
+            ->get();
+
+        $providersData = $providers->map(function ($p) use ($cityCurrencies) {
+            $currency = $cityCurrencies[strtolower($p->city)] ?? 'RWF';
+            return [
+                'id' => $p->id,
+                'name' => $p->name,
+                'slug' => $p->slug,
+                'address' => $p->address,
+                'district' => $p->district,
+                'city' => $p->city,
+                'latitude' => $p->latitude,
+                'longitude' => $p->longitude,
+                'currency' => $currency,
+                'hours' => Carbon::parse($p->opening_time)->format('g:i A') . ' – ' . Carbon::parse($p->closing_time)->format('g:i A'),
+                'services' => $p->services->map(fn ($s) => [
+                    'id' => $s->id,
+                    'name' => $s->name,
+                    'slug' => $s->slug,
+                    'description' => $s->description,
+                    'category_slug' => $s->category?->slug ?? 'general',
+                    'category_name' => $s->category?->name ?? 'General',
+                    'duration' => $s->formatted_duration,
+                    'price' => (float) $s->price_rwf,
+                    'price_formatted' => $s->price_rwf > 0 ? number_format($s->price_rwf) . ' ' . $currency : 'Contact for price',
+                ])->values(),
+            ];
+        })->values();
 
         $selectedServiceSlug = $request->get('service');
         $selectedService = $selectedServiceSlug
@@ -36,7 +65,22 @@ class BookingController extends Controller
             ? Provider::active()->where('slug', $selectedProviderSlug)->first()
             : ($selectedService?->provider);
 
-        return view('booking.create', compact('providers', 'services', 'selectedService', 'selectedProvider'));
+        $initialStep = 1;
+        if ($selectedService && $selectedProvider) {
+            $initialStep = 3;
+        } elseif ($selectedProvider) {
+            $initialStep = 2;
+        }
+
+        $cities = $providers->pluck('city')->filter()->unique()->sort()->values();
+
+        return view('booking.create', compact(
+            'providersData',
+            'cities',
+            'selectedService',
+            'selectedProvider',
+            'initialStep'
+        ));
     }
 
     /**
@@ -109,15 +153,22 @@ class BookingController extends Controller
             \Log::error("[$ref] Email error trace: " . $e->getTraceAsString());
         }
 
+        $currency = 'RWF';
+        if ($booking->provider) {
+            $city = City::with('country')->whereRaw('LOWER(name) = ?', [strtolower($booking->provider->city)])->first();
+            $currency = $city?->country?->currency ?? 'RWF';
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Booking confirmed successfully!',
             'booking' => [
                 'reference' => $booking->booking_reference,
+                'provider' => $booking->provider?->name ?? 'IHURIRO',
                 'service' => $service->name,
                 'date' => $booking->formatted_date,
                 'time' => $booking->formatted_time,
-                'price' => $service->formatted_price_rwf,
+                'price' => $service->price_rwf > 0 ? number_format($service->price_rwf) . ' ' . $currency : 'Contact for price',
             ],
         ]);
     }

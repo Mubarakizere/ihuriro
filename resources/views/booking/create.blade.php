@@ -3,717 +3,712 @@
 @section('title', 'Book Appointment - IHURIRO')
 
 @section('content')
-<div class="min-h-screen bg-[#f8fafc] py-8 sm:py-12">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <!-- Booking Wizard Container -->
-        <div class="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden h-[85vh] sm:h-[calc(100vh-6rem)] min-h-[550px] flex flex-col relative">
-            
-            <!-- Header & Progress -->
-            <div class="pt-8 pb-6 px-6 sm:px-10 bg-white z-20">
-                <div class="flex items-center justify-between mb-8">
-                    <h1 class="font-display text-2xl font-bold text-[#0f2557]">Book Appointment</h1>
-                    <div class="flex items-center gap-2">
-                        <span class="text-sm font-medium text-slate-500">Step <span id="current-step-display">1</span> of 4</span>
-                    </div>
-                </div>
-                
-                <!-- Sleek Progress Bar -->
-                <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                    <div class="h-full bg-[#0f2557] transition-all duration-500 ease-out w-1/4" id="progress-bar"></div>
-                </div>
-            </div>
+<div class="min-h-[calc(100vh-100px)] bg-[#f1f5f9] py-6 sm:py-10 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto">
+        <!-- LatePoint-Style 3-Zone Booking Container -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[620px]">
 
-            <!-- Scrollable Content Area -->
-            <div class="flex-1 overflow-y-auto no-scrollbar relative">
-                <form id="booking-form" class="h-full flex flex-col">
+            <!-- ZONE 1 (LEFT): Steps Sidebar -->
+            <aside class="lg:col-span-3 bg-[#0d1526] text-white p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between lg:block mb-6">
+                        <div>
+                            <p class="text-[10px] font-semibold uppercase tracking-widest text-[#d8b467] m-0">Appointment</p>
+                            <h1 class="font-display text-lg font-bold text-white m-0 mt-0.5">Book a Visit</h1>
+                        </div>
+                        <span class="lg:hidden text-xs font-semibold text-slate-300">
+                            Step <span id="mobile-step-num">{{ $initialStep }}</span> / 5
+                        </span>
+                    </div>
+
+                    <!-- Step List -->
+                    <nav class="grid grid-cols-5 lg:grid-cols-1 gap-2 lg:gap-1" id="lp-steps-nav">
+                        @foreach([
+                            1 => ['title' => 'Salon', 'sub' => 'Choose location'],
+                            2 => ['title' => 'Service', 'sub' => 'Select treatment'],
+                            3 => ['title' => 'Date & Time', 'sub' => 'Pick a slot'],
+                            4 => ['title' => 'Details', 'sub' => 'Your info'],
+                            5 => ['title' => 'Confirm', 'sub' => 'Review & book'],
+                        ] as $num => $stepInfo)
+                            <button type="button" onclick="jumpToStep({{ $num }})" data-step-btn="{{ $num }}"
+                                    class="lp-step-btn flex items-center gap-3 p-2 lg:px-3 lg:py-2.5 rounded-xl text-left bg-transparent border-none cursor-pointer transition-colors w-full">
+                                <span class="lp-step-circle w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 transition-colors border border-white/20 text-slate-300">
+                                    {{ $num }}
+                                </span>
+                                <span class="hidden lg:block min-w-0">
+                                    <span class="block text-xs font-semibold text-slate-200 truncate lp-step-title">{{ $stepInfo['title'] }}</span>
+                                    <span class="block text-[11px] text-slate-400 truncate">{{ $stepInfo['sub'] }}</span>
+                                </span>
+                            </button>
+                        @endforeach
+                    </nav>
+                </div>
+
+                <!-- Help Footer -->
+                <div class="hidden lg:block pt-6 mt-6 border-t border-white/10 text-xs">
+                    <p class="text-slate-400 m-0">Need assistance?</p>
+                    <a href="tel:+250780159059" class="text-[#d8b467] font-semibold hover:underline no-underline mt-0.5 inline-block">
+                        +250 780 159 059
+                    </a>
+                </div>
+            </aside>
+
+            <!-- ZONE 2 (CENTER): Active Step Workspace -->
+            <div class="lg:col-span-6 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-200 bg-white">
+                <form id="booking-form" class="flex-1 flex flex-col justify-between">
                     @csrf
-                    
-                    <!-- STEP 1: SERVICE SELECTION -->
-                    <div id="step-1" class="step-content p-6 sm:p-10 pb-32">
-                        <div class="text-center mb-8">
-                            <h2 class="text-2xl font-bold text-[#0f2557] mb-2">Select Service</h2>
-                            <p class="text-slate-500">Choose a treatment to continue</p>
+
+                    <!-- STEP 1: LOCATION & SALON -->
+                    <div id="step-1" class="lp-panel p-6 sm:p-8 flex-1 overflow-y-auto max-h-[560px]">
+                        <div class="mb-5">
+                            <h2 class="font-display text-xl font-bold text-slate-900 m-0">Choose Salon &amp; Location</h2>
+                            <p class="text-xs text-slate-500 mt-1 m-0">Select a salon near you or anywhere across Rwanda &amp; Kenya.</p>
                         </div>
 
-                        <!-- Sticky Search & Filter -->
-                        <div class="sticky top-0 bg-white/95 backdrop-blur-sm z-10 pb-4 shadow-sm -mx-6 px-6 sm:-mx-10 sm:px-10 pt-2 mb-4">
-                            <!-- Salon / Location Selector -->
-                            <div class="flex flex-col sm:flex-row gap-2 mb-3">
-                                <select id="provider-filter" onchange="handleProviderChange(this.value)"
-                                        class="flex-1 px-4 py-2.5 bg-blue-50/60 border border-blue-200 rounded-xl text-sm font-medium text-[#0f2557] focus:outline-none focus:border-[#0f2557]">
-                                    <option value="">All Salons (Compare Locations & Prices)</option>
-                                    @foreach($providers as $provider)
-                                        <option value="{{ $provider->id }}"
-                                                data-name="{{ $provider->name }}"
-                                                data-district="{{ $provider->district ?? $provider->city }}"
-                                                data-lat="{{ $provider->latitude }}"
-                                                data-lng="{{ $provider->longitude }}"
-                                                {{ $selectedProvider && $selectedProvider->id === $provider->id ? 'selected' : '' }}>
-                                            {{ $provider->name }} — {{ $provider->district ?? $provider->city }} ({{ $provider->address }})
-                                        </option>
-                                    @endforeach
-                                </select>
-                                <button type="button" onclick="findNearestSalon()" id="nearest-salon-btn"
-                                        class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#0f2557] text-white text-xs font-semibold rounded-xl hover:bg-[#1a3a7a] transition-colors shrink-0 cursor-pointer border-none">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                    </svg>
-                                    <span id="nearest-salon-text">Nearest Salon</span>
+                        <!-- City Pills + GPS -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div class="flex flex-wrap gap-1.5" id="city-filter-pills">
+                                <button type="button" onclick="filterSalonsByCity('')" data-city=""
+                                        class="city-pill px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0f2557] text-white border border-[#0f2557] cursor-pointer">
+                                    All
                                 </button>
-                            </div>
-
-                            <!-- Search Bar -->
-                            <div class="relative mb-4">
-                                <input type="text" id="service-search" placeholder="Search services (e.g. Fade, Manicure)..." 
-                                       class="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0f2557] focus:ring-2 focus:ring-[#0f2557]/10 transition-all outline-none">
-                                <svg class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                                </svg>
-                            </div>
-
-                            <!-- Category Tabs -->
-                            <div class="flex overflow-x-auto pb-2 gap-2 no-scrollbar snap-x" id="category-tabs">
-                                @foreach($services as $category => $categoryServices)
-                                <button type="button" onclick="filterCategory('{{ $category }}', this)" 
-                                        class="category-tab px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-all border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 {{ $loop->first ? 'active bg-[#0f2557] text-white shadow-lg border-transparent' : '' }}"
-                                        data-category="{{ $category }}">
-                                    {{ ucfirst($category) }}
-                                </button>
+                                @foreach($cities as $city)
+                                    <button type="button" onclick="filterSalonsByCity('{{ $city }}')" data-city="{{ $city }}"
+                                            class="city-pill px-2.5 py-1 rounded-md text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200 hover:border-[#0f2557] cursor-pointer">
+                                        {{ $city }}
+                                    </button>
                                 @endforeach
                             </div>
+
+                            <button type="button" onclick="sortSalonsByGps()" id="gps-sort-btn"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0f2557] text-xs font-semibold border-none cursor-pointer transition-colors">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                <span id="gps-sort-label">Near Me</span>
+                            </button>
                         </div>
 
-                        <!-- Services Grid -->
-                        <div class="space-y-8 mt-2" id="services-grid">
-                            @foreach($services as $category => $categoryServices)
-                            <div class="category-group {{ !$loop->first ? 'hidden' : '' }}" data-category="{{ $category }}">
-                                <h3 class="font-display font-bold text-[#0f2557] mb-4 pl-1 hidden category-title">{{ ucfirst($category) }}</h3>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-                                    @foreach($categoryServices as $service)
-                                    <label class="group relative cursor-pointer service-item" data-name="{{ strtolower($service->name) }}" data-provider-id="{{ $service->provider_id }}">
-                                        <input type="radio" name="service_id" value="{{ $service->id }}" 
-                                               data-name="{{ $service->name }}"
-                                               data-duration="{{ $service->formatted_duration }}"
-                                               data-price-rwf="{{ $service->price_rwf }}"
-                                               data-price-usd="{{ $service->price_usd }}"
-                                               data-price-formatted="{{ $service->formatted_price_rwf }}"
-                                               class="peer sr-only"
-                                               {{ $selectedService && $selectedService->id == $service->id ? 'checked' : '' }}>
-                                        
-                                        <div class="p-4 rounded-2xl border border-slate-200 bg-white transition-all duration-300 hover:shadow-md hover:border-blue-200 peer-checked:border-[#0f2557] peer-checked:ring-1 peer-checked:ring-[#0f2557] peer-checked:bg-blue-50/20">
-                                            <div class="flex items-start gap-4">
-                                                <div class="w-12 h-12 rounded-xl bg-blue-50 text-[#0f2557] flex items-center justify-center shrink-0 group-hover:bg-[#0f2557] group-hover:text-white transition-colors peer-checked:bg-[#0f2557] peer-checked:text-white">
-                                                    @include('components.service-icon', ['icon' => $service->icon])
-                                                </div>
-                                                <div class="flex-1 min-w-0">
-                                                    <div class="flex justify-between items-start">
-                                                        <h4 class="font-bold text-[#0f2557] line-clamp-1 pr-2">{{ $service->name }}</h4>
-                                                        <div class="hidden peer-checked:block text-[#0f2557]">
-                                                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
-                                                        </div>
-                                                    </div>
-                                                    @if($service->provider)
-                                                        <p class="text-[11px] font-medium text-blue-700 truncate">{{ $service->provider->name }} • {{ $service->provider->district ?? $service->provider->city }}</p>
-                                                    @endif
-                                                    <p class="text-xs text-slate-500 mt-0.5 mb-2">{{ $service->formatted_duration }}</p>
-                                                    <div class="font-bold text-[#0f2557] price-display" 
-                                                         data-rwf="{{ $service->price_rwf }}" 
-                                                         data-usd="{{ $service->price_usd }}">{{ $service->formatted_price_rwf }}</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </label>
-                                    @endforeach
-                                </div>
+                        <!-- Search Salons -->
+                        <input type="text" id="salon-search-input" oninput="renderSalons()" placeholder="Search salon name or street..."
+                               class="w-full px-3.5 py-2 mb-4 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-[#0f2557]">
+
+                        <!-- Salons List -->
+                        <div id="salons-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <!-- STEP 2: SERVICE SELECTION -->
+                    <div id="step-2" class="lp-panel hidden p-6 sm:p-8 flex-1 overflow-y-auto max-h-[560px]">
+                        <div class="mb-4">
+                            <h2 class="font-display text-xl font-bold text-slate-900 m-0">Select a Service</h2>
+                            <p class="text-xs text-slate-500 mt-1 m-0">Services &amp; prices at <strong id="step2-salon-name" class="text-slate-800"></strong></p>
+                        </div>
+
+                        <!-- Category Tabs + Search -->
+                        <div class="flex flex-wrap gap-1.5 mb-3" id="service-category-tabs"></div>
+                        <input type="text" id="service-search-input" oninput="renderServices()" placeholder="Search treatments..."
+                               class="w-full px-3.5 py-2 mb-4 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-[#0f2557]">
+
+                        <!-- Services List -->
+                        <div id="services-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <!-- STEP 3: DATE & TIME -->
+                    <div id="step-3" class="lp-panel hidden p-6 sm:p-8 flex-1 overflow-y-auto max-h-[560px]">
+                        <div class="mb-5">
+                            <h2 class="font-display text-xl font-bold text-slate-900 m-0">Choose Date &amp; Time</h2>
+                            <p class="text-xs text-slate-500 mt-1 m-0">Live availability for <strong id="step3-salon-name" class="text-slate-800"></strong></p>
+                        </div>
+
+                        <!-- Interactive Calendar -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <button type="button" onclick="changeMonth(-1)" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer">‹</button>
+                                <span id="calendar-month-label" class="text-xs font-bold text-slate-900 uppercase tracking-wider"></span>
+                                <button type="button" onclick="changeMonth(1)" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer">›</button>
                             </div>
-                            @endforeach
-                            
-                            <!-- No Results State -->
-                            <div id="no-results" class="hidden text-center py-12">
-                                <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                                    <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                                </div>
-                                <h3 class="text-lg font-medium text-slate-900">No services found</h3>
-                                <p class="text-slate-500">Try adjusting your search terms</p>
+                            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-400 uppercase mb-1.5">
+                                <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                            </div>
+                            <div id="calendar-days" class="grid grid-cols-7 gap-1 text-center"></div>
+                        </div>
+
+                        <!-- Time Slots -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2.5">
+                                <span class="text-xs font-semibold text-slate-700">Available Time Slots</span>
+                                <span id="selected-date-label" class="text-[11px] text-slate-500">Select a date</span>
+                            </div>
+                            <div id="slots-container" class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                                <p class="col-span-full text-xs text-slate-400 py-4 text-center">Pick a date on the calendar to view open slots.</p>
                             </div>
                         </div>
                     </div>
 
-                    <!-- STEP 2: DATE & TIME Selection -->
-                    <div id="step-2" class="step-content hidden p-6 sm:p-10 pb-32">
-                        <div class="text-center mb-8">
-                            <h2 class="text-2xl font-bold text-[#0f2557] mb-2">When?</h2>
-                            <p class="text-slate-500">Choose a date and time slot</p>
+                    <!-- STEP 4: YOUR DETAILS -->
+                    <div id="step-4" class="lp-panel hidden p-6 sm:p-8 flex-1 overflow-y-auto max-h-[560px]">
+                        <div class="mb-5">
+                            <h2 class="font-display text-xl font-bold text-slate-900 m-0">Your Details</h2>
+                            <p class="text-xs text-slate-500 mt-1 m-0">We'll send your booking reference to this email.</p>
                         </div>
 
-                        <div class="grid md:grid-cols-2 gap-8">
+                        <div class="space-y-4">
                             <div>
-                                <label class="block text-sm font-semibold text-[#0f2557] mb-3">Select Date</label>
-                                <div class="relative">
-                                    <input type="date" name="booking_date" id="booking-date" 
-                                           style="color-scheme: light;"
-                                           class="w-full p-4 bg-white border-2 border-slate-300 rounded-xl font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0f2557]/20 focus:border-[#0f2557] transition-all cursor-pointer" 
-                                           min="{{ date('Y-m-d') }}"
-                                           required>
-                                    <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                    </div>
+                                <label for="customer_name" class="block text-xs font-semibold text-slate-700 mb-1.5">Full Name *</label>
+                                <input type="text" id="customer_name" name="customer_name" value="{{ auth()->user()->name ?? '' }}" required placeholder="e.g. Aline Uwimana"
+                                       class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[#0f2557]">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="customer_email" class="block text-xs font-semibold text-slate-700 mb-1.5">Email Address *</label>
+                                    <input type="email" id="customer_email" name="customer_email" value="{{ auth()->user()->email ?? '' }}" required placeholder="you@example.com"
+                                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[#0f2557]">
+                                </div>
+                                <div>
+                                    <label for="customer_phone" class="block text-xs font-semibold text-slate-700 mb-1.5">Phone Number *</label>
+                                    <input type="tel" id="customer_phone" name="customer_phone" required placeholder="+250 788 000 000"
+                                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[#0f2557]">
                                 </div>
                             </div>
 
                             <div>
-                                <label class="block text-sm font-semibold text-[#0f2557] mb-3">Available Slots</label>
-                                <input type="hidden" name="booking_time" id="booking-time">
-                                <div id="time-slots-container" class="grid grid-cols-3 gap-2 max-h-64 overflow-y-auto no-scrollbar">
-                                    <div class="col-span-full py-8 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                                        Select a date to view slots
-                                    </div>
-                                </div>
+                                <label for="notes" class="block text-xs font-semibold text-slate-700 mb-1.5">Special Notes (optional)</label>
+                                <textarea id="notes" name="notes" rows="3" placeholder="Any preferences or requests for your stylist..."
+                                          class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[#0f2557]"></textarea>
                             </div>
                         </div>
                     </div>
 
-                    <!-- STEP 3: DETAILS -->
-                    <div id="step-3" class="step-content hidden p-6 sm:p-10 pb-32">
-                        <div class="text-center mb-8">
-                            <h2 class="text-2xl font-bold text-[#0f2557] mb-2">Your Details</h2>
-                            <p class="text-slate-500">Contact information for booking updates</p>
+                    <!-- STEP 5: REVIEW & CONFIRM -->
+                    <div id="step-5" class="lp-panel hidden p-6 sm:p-8 flex-1 overflow-y-auto max-h-[560px]">
+                        <div class="mb-5">
+                            <h2 class="font-display text-xl font-bold text-slate-900 m-0">Review &amp; Confirm</h2>
+                            <p class="text-xs text-slate-500 mt-1 m-0">Double-check your appointment details before confirming.</p>
                         </div>
 
-                        <div class="space-y-4 max-w-md mx-auto">
-                            <div class="group">
-                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1 ml-1">Full Name</label>
-                                <input type="text" name="customer_name" id="customer-name" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0f2557] focus:ring-4 focus:ring-[#0f2557]/5 transition-all outline-none font-medium" placeholder="John Doe" required>
-                            </div>
-                            
-                            <div class="group">
-                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1 ml-1">Email</label>
-                                <input type="email" name="customer_email" id="customer-email" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0f2557] focus:ring-4 focus:ring-[#0f2557]/5 transition-all outline-none font-medium" placeholder="john@example.com" required>
-                            </div>
-
-                            <div class="group">
-                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1 ml-1">Phone Number</label>
-                                <div class="flex">
-                                    <select name="country_code" id="country-code" class="px-3 rounded-l-xl border border-r-0 border-slate-200 bg-slate-50 text-slate-600 font-medium focus:outline-none focus:bg-white transition-colors cursor-pointer hover:bg-slate-100">
-                                        <option value="+250">🇷🇼 +250</option>
-                                        <option value="+254">🇰🇪 +254</option>
-                                    </select>
-                                    <input type="tel" name="customer_phone" id="customer-phone" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-r-xl focus:bg-white focus:border-[#0f2557] focus:ring-4 focus:ring-[#0f2557]/5 transition-all outline-none font-medium" placeholder="788 123 456" required>
-                                </div>
-                            </div>
-
-                            <div class="group">
-                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1 ml-1">Notes (Optional)</label>
-                                <textarea name="notes" id="notes" rows="2" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0f2557] focus:ring-4 focus:ring-[#0f2557]/5 transition-all outline-none font-medium resize-none" placeholder="Any special requests?"></textarea>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 text-xs mb-5">
+                            <div class="flex justify-between"><span class="text-slate-500">Salon</span><span id="rev-salon" class="font-semibold text-slate-900"></span></div>
+                            <div class="flex justify-between"><span class="text-slate-500">Location</span><span id="rev-address" class="text-slate-700"></span></div>
+                            <div class="flex justify-between"><span class="text-slate-500">Service</span><span id="rev-service" class="font-semibold text-slate-900"></span></div>
+                            <div class="flex justify-between"><span class="text-slate-500">Date &amp; Time</span><span id="rev-datetime" class="font-semibold text-slate-900"></span></div>
+                            <div class="flex justify-between"><span class="text-slate-500">Client</span><span id="rev-client" class="text-slate-800"></span></div>
+                            <div class="flex justify-between pt-3 border-t border-slate-200 text-sm">
+                                <span class="font-bold text-slate-900">Total</span>
+                                <span id="rev-price" class="font-bold text-[#0f2557]"></span>
                             </div>
                         </div>
+
+                        <label class="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer">
+                            <input type="checkbox" id="terms-check" class="mt-0.5 rounded border-slate-300 text-[#0f2557]">
+                            <span>I confirm my appointment details and agree to arrive 10 minutes before my scheduled slot.</span>
+                        </label>
+
+                        <div id="booking-error-box" class="hidden mt-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
                     </div>
 
-                    <!-- STEP 4: CONFIRMATION -->
-                    <div id="step-4" class="step-content hidden p-6 sm:p-10 pb-32">
-                        <div class="text-center mb-6">
-                            <h2 class="text-2xl font-bold text-[#0f2557] mb-2">Review Booking</h2>
-                            <p class="text-slate-500">Please confirm your appointment details</p>
+                    <!-- CONFIRMED STATE -->
+                    <div id="step-confirmed" class="lp-panel hidden p-8 flex-1 flex flex-col items-center justify-center text-center">
+                        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mb-4">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.25" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                        <h2 class="font-display text-2xl font-bold text-slate-900 mb-1">Booking Confirmed!</h2>
+                        <p class="text-xs text-slate-500 mb-5">A confirmation email has been sent to you and the salon.</p>
+
+                        <div class="w-full max-w-sm bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs space-y-2 mb-6 text-left">
+                            <div class="flex justify-between"><span class="text-slate-500">Reference</span><span id="conf-ref" class="font-mono font-bold text-[#0f2557]"></span></div>
+                            <div class="flex justify-between"><span class="text-slate-500">Salon</span><span id="conf-salon" class="font-semibold text-slate-900"></span></div>
+                            <div class="flex justify-between"><span class="text-slate-500">Service</span><span id="conf-service" class="text-slate-800"></span></div>
+                            <div class="flex justify-between"><span class="text-slate-500">When</span><span id="conf-when" class="text-slate-800"></span></div>
+                            <div class="flex justify-between"><span class="text-slate-500">Price</span><span id="conf-price" class="font-bold text-slate-900"></span></div>
                         </div>
 
-                        <div class="bg-gradient-to-br from-slate-50 to-white border border-slate-200 rounded-2xl p-6 max-w-md mx-auto relative overflow-hidden">
-                            <!-- Ticket Decoration -->
-                            <div class="absolute top-0 left-0 w-full h-1 bg-[#0f2557]"></div>
-                            
-                            <div class="space-y-4 relative z-10">
-                                <div class="flex justify-between items-start pb-4 border-b border-slate-100">
-                                    <div class="text-sm text-slate-500">Service</div>
-                                    <div class="text-right font-bold text-[#0f2557] text-lg leading-tight w-2/3" id="summary-service">...</div>
-                                </div>
-                                <div class="flex justify-between items-center pb-4 border-b border-slate-100">
-                                    <div class="text-sm text-slate-500">Date & Time</div>
-                                    <div class="text-right font-medium text-[#0f2557]"><span id="summary-date">...</span> at <span id="summary-time">...</span></div>
-                                </div>
-                                <div class="flex justify-between items-center pb-4 border-b border-slate-100">
-                                    <div class="text-sm text-slate-500">Customer</div>
-                                    <div class="text-right font-medium text-[#0f2557]" id="summary-name">...</div>
-                                </div>
-                                <div class="flex justify-between items-center pt-2">
-                                    <div class="text-sm font-bold text-slate-500">Total</div>
-                                    <div class="text-right font-display font-bold text-2xl text-[#0f2557]" id="summary-price">...</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="max-w-md mx-auto mt-6">
-                            <label class="flex items-start gap-3 cursor-pointer group">
-                                <input type="checkbox" id="terms-checkbox" class="mt-1 w-5 h-5 rounded border-slate-300 text-[#0f2557] focus:ring-[#0f2557] cursor-pointer">
-                                <span class="text-sm text-slate-500 group-hover:text-slate-700 transition-colors">
-                                    I agree to the booking terms. Cancellation is allowed up to 24 hours in advance.
-                                </span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- SUCCESS STATE -->
-                    <div id="booking-success" class="hidden h-full flex items-center justify-center p-10">
-                        <div class="text-center">
-                            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce">
-                                <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                            </div>
-                            <h2 class="text-3xl font-display font-bold text-[#0f2557] mb-2">Booking Confirmed!</h2>
-                            <p class="text-slate-500 mb-8">Ref: <span class="font-mono font-bold text-[#0f2557]" id="booking-reference">...</span></p>
-                            
-                            <a href="{{ route('home') }}" class="btn-primary inline-flex items-center gap-2 px-8 py-3 rounded-full">
-                                Back to Home
+                        <div class="flex flex-wrap gap-2.5 justify-center">
+                            <a id="conf-track-link" href="{{ route('booking.my-bookings') }}"
+                               class="px-4 py-2.5 bg-[#0f2557] text-white text-xs font-semibold rounded-lg no-underline hover:bg-[#1a3a7a]">
+                                Track Booking
+                            </a>
+                            <a href="{{ route('booking.create') }}"
+                               class="px-4 py-2.5 bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg no-underline hover:bg-slate-50">
+                                Book Another
                             </a>
                         </div>
                     </div>
 
+                    <!-- Center Navigation Footer -->
+                    <div id="wizard-footer" class="px-6 py-4 border-t border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">
+                        <button type="button" id="btn-prev" onclick="prevStep()"
+                                class="px-4 py-2 text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer">
+                            ← Back
+                        </button>
+                        <button type="button" id="btn-next" onclick="nextStep()"
+                                class="px-5 py-2.5 text-xs font-bold tracking-wider uppercase text-white bg-[#c59b49] hover:bg-[#b58b3a] disabled:opacity-40 disabled:cursor-not-allowed rounded-lg border-none cursor-pointer transition-colors">
+                            Continue →
+                        </button>
+                    </div>
                 </form>
             </div>
 
-            <!-- Sticky Bottom Action Bar -->
-            <div class="absolute bottom-0 left-0 right-0 p-4 bg-white/90 backdrop-blur-md border-t border-slate-100 z-30" id="action-bar">
-                <div class="max-w-3xl mx-auto flex items-center justify-between gap-4">
-                    <button type="button" id="prev-btn" onclick="prevStep()" class="px-6 py-3 rounded-xl font-medium text-slate-500 hover:bg-slate-50 transition-colors hidden">
-                        Back
-                    </button>
-                    
-                    <div class="flex-1 text-right sm:text-left hidden sm:block">
-                        <div class="text-xs text-slate-400 uppercase tracking-wide">Total</div>
-                        <div class="font-bold text-[#0f2557] text-lg" id="running-total">--</div>
-                    </div>
+            <!-- ZONE 3 (RIGHT): Live Booking Summary Rail -->
+            <aside class="lg:col-span-3 bg-[#f8fafc] p-6 flex flex-col justify-between">
+                <div>
+                    <p class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-4">Booking Summary</p>
 
-                    <button type="button" id="next-btn" onclick="nextStep()" class="flex-1 sm:flex-none sm:w-auto px-8 py-3 bg-[#0f2557] text-white rounded-xl font-bold shadow-lg shadow-blue-900/20 hover:bg-[#051638] hover:shadow-blue-900/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
-                        <span id="next-btn-text">Continue</span>
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-                    </button>
-                    
-                    <button type="button" id="confirm-btn" onclick="submitBooking(event)" class="flex-1 sm:flex-none sm:w-auto px-8 py-3 bg-[#0f2557] text-white rounded-xl font-bold shadow-lg shadow-blue-900/20 hover:bg-[#051638] hover:shadow-blue-900/30 transition-all hidden disabled:opacity-50 flex items-center justify-center gap-2">
-                        <span>Confirm Booking</span>
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                    </button>
+                    <div class="space-y-4 text-xs">
+                        <div class="pb-3 border-b border-slate-200">
+                            <span class="block text-[11px] text-slate-400 mb-0.5">Salon</span>
+                            <span id="sum-salon" class="block font-semibold text-slate-800">Not selected</span>
+                            <span id="sum-location" class="block text-[11px] text-slate-500 mt-0.5"></span>
+                        </div>
+
+                        <div class="pb-3 border-b border-slate-200">
+                            <span class="block text-[11px] text-slate-400 mb-0.5">Service</span>
+                            <span id="sum-service" class="block font-semibold text-slate-800">Not selected</span>
+                            <span id="sum-duration" class="block text-[11px] text-slate-500 mt-0.5"></span>
+                        </div>
+
+                        <div class="pb-3 border-b border-slate-200">
+                            <span class="block text-[11px] text-slate-400 mb-0.5">Date &amp; Time</span>
+                            <span id="sum-datetime" class="block font-semibold text-slate-800">Not selected</span>
+                        </div>
+                    </div>
                 </div>
-            </div>
+
+                <div class="pt-4 border-t border-slate-200 mt-6 flex items-baseline justify-between">
+                    <span class="text-xs font-semibold text-slate-500">Total</span>
+                    <span id="sum-price" class="font-display text-xl font-bold text-[#0f2557] tabular-nums">—</span>
+                </div>
+            </aside>
         </div>
     </div>
 </div>
-
-@push('styles')
-<style>
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .time-slot.selected { @apply bg-[#0f2557] text-white border-[#0f2557]; }
-    .category-tab.active { @apply bg-[#0f2557] text-white shadow-lg border-transparent; }
-    
-    /* Date input styling for better visibility */
-    input[type="date"] {
-        position: relative;
-        color-scheme: light;
-    }
-    
-    input[type="date"]::-webkit-calendar-picker-indicator {
-        position: absolute;
-        right: 10px;
-        color: #64748b;
-        cursor: pointer;
-        opacity: 0.7;
-    }
-    
-    input[type="date"]::-webkit-calendar-picker-indicator:hover {
-        opacity: 1;
-    }
-    
-    /* Ensure date text is visible */
-    input[type="date"]::-webkit-datetime-edit-text,
-    input[type="date"]::-webkit-datetime-edit-month-field,
-    input[type="date"]::-webkit-datetime-edit-day-field,
-    input[type="date"]::-webkit-datetime-edit-year-field {
-        color: #0f172a;
-        font-weight: 500;
-    }
-    
-    /* Ensure the date value is visible when set */
-    input[type="date"]:valid {
-        color: #0f172a !important;
-    }
-</style>
-@endpush
+@endsection
 
 @push('scripts')
 <script>
-    let currentStep = 1;
-    let selectedService = null;
-    let selectedDate = null;
-    let selectedTime = null;
+const PROVIDERS = @json($providersData);
+const INITIAL_STEP = {{ $initialStep }};
+const PRESELECTED_PROVIDER_ID = {{ $selectedProvider?->id ?? 'null' }};
+const PRESELECTED_SERVICE_ID = {{ $selectedService?->id ?? 'null' }};
 
-    // Override global setCurrency to update booking specific elements
-    const originalSetCurrency = window.setCurrency;
-    window.setCurrency = function(currency) {
-        if (typeof originalSetCurrency === 'function') {
-            originalSetCurrency(currency);
-        } else {
-            // Fallback if original isn't defined yet (though it should be)
-            localStorage.setItem('currency', currency);
-            location.reload(); 
-        }
-        
-        // Update booking specific elements
-        if (typeof updateRunningTotal === 'function') updateRunningTotal();
-        if (currentStep === 4 && typeof updateSummary === 'function') updateSummary();
-    };
+let state = {
+    step: INITIAL_STEP,
+    cityFilter: '',
+    serviceCategory: 'all',
+    provider: null,
+    service: null,
+    date: null,
+    dateDisplay: null,
+    time: null,
+    timeDisplay: null,
+    calYear: new Date().getFullYear(),
+    calMonth: new Date().getMonth(),
+};
 
-    // Initialize
-    document.addEventListener('DOMContentLoaded', () => {
-        // Pre-selection check
-        const checked = document.querySelector('input[name="service_id"]:checked');
-        if(checked) handleServiceSelection(checked);
-        
-        // Listeners for Service Grid
-        document.querySelectorAll('input[name="service_id"]').forEach(input => {
-            input.addEventListener('change', () => handleServiceSelection(input));
-        });
-
-        // Search Listener
-        document.getElementById('service-search')?.addEventListener('input', handleSearch);
-
-        // Apply initial provider filter if pre-selected
-        const initialProvider = document.getElementById('provider-filter')?.value;
-        if (initialProvider) {
-            handleProviderChange(initialProvider);
-        }
-
-        // Date Listener
-        document.getElementById('booking-date')?.addEventListener('change', function() {
-            selectedDate = this.value;
-            loadTimeSlots();
-            validateStep();
-        });
-
-        // Terms Listener
-        document.getElementById('terms-checkbox')?.addEventListener('change', function() {
-            document.getElementById('confirm-btn').disabled = !this.checked;
-        });
-        
-        validateStep();
-    });
-
-    let selectedProviderId = document.getElementById('provider-filter')?.value || '';
-
-    function handleProviderChange(providerId) {
-        selectedProviderId = providerId;
-        const query = document.getElementById('service-search').value.toLowerCase().trim();
-        if (query || selectedProviderId) {
-            applyCombinedFilter(query);
-        } else {
-            const activeTab = document.querySelector('.category-tab.active');
-            if (activeTab) filterCategory(activeTab.dataset.category, activeTab);
-        }
+document.addEventListener('DOMContentLoaded', () => {
+    if (PRESELECTED_PROVIDER_ID) {
+        state.provider = PROVIDERS.find(p => p.id === PRESELECTED_PROVIDER_ID) || null;
+    }
+    if (state.provider && PRESELECTED_SERVICE_ID) {
+        state.service = state.provider.services.find(s => s.id === PRESELECTED_SERVICE_ID) || null;
     }
 
-    function findNearestSalon() {
-        if (!navigator.geolocation) {
-            alert('Geolocation is not supported by your browser. Please select a salon from the list.');
+    renderSalons();
+    renderCalendar();
+    goToStep(INITIAL_STEP);
+
+    ['customer_name', 'customer_email', 'customer_phone', 'terms-check'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', updateNextButton);
+        document.getElementById(id)?.addEventListener('change', updateNextButton);
+    });
+});
+
+function goToStep(step) {
+    state.step = step;
+    document.querySelectorAll('.lp-panel').forEach(p => p.classList.add('hidden'));
+    document.getElementById(`step-${step}`)?.classList.remove('hidden');
+
+    const mobileNum = document.getElementById('mobile-step-num');
+    if (mobileNum) mobileNum.textContent = step;
+
+    // Update left rail indicators
+    document.querySelectorAll('.lp-step-btn').forEach(btn => {
+        const num = parseInt(btn.dataset.stepBtn);
+        const circle = btn.querySelector('.lp-step-circle');
+        const title = btn.querySelector('.lp-step-title');
+
+        btn.classList.remove('bg-white/10');
+        circle.className = 'lp-step-circle w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 transition-colors border';
+        if (num < step) {
+            circle.classList.add('bg-[#c59b49]', 'border-[#c59b49]', 'text-[#0d1526]');
+            circle.innerHTML = '✓';
+            if (title) title.className = 'block text-xs font-semibold text-white truncate lp-step-title';
+        } else if (num === step) {
+            btn.classList.add('bg-white/10');
+            circle.classList.add('bg-white', 'border-white', 'text-[#0d1526]');
+            circle.textContent = num;
+            if (title) title.className = 'block text-xs font-semibold text-[#d8b467] truncate lp-step-title';
+        } else {
+            circle.classList.add('border-white/20', 'text-slate-400');
+            circle.textContent = num;
+            if (title) title.className = 'block text-xs font-medium text-slate-400 truncate lp-step-title';
+        }
+    });
+
+    if (step === 2 && state.provider) {
+        document.getElementById('step2-salon-name').textContent = state.provider.name;
+        renderServiceCategories();
+        renderServices();
+    }
+    if (step === 3 && state.provider) {
+        document.getElementById('step3-salon-name').textContent = state.provider.name;
+    }
+    if (step === 5) {
+        populateReview();
+    }
+
+    document.getElementById('btn-prev').classList.toggle('invisible', step === 1);
+    const nextBtn = document.getElementById('btn-next');
+    nextBtn.textContent = step === 5 ? 'Confirm Booking →' : 'Continue →';
+
+    updateSummary();
+    updateNextButton();
+}
+
+function jumpToStep(target) {
+    if (target < state.step) {
+        goToStep(target);
+    }
+}
+
+function prevStep() {
+    if (state.step > 1) goToStep(state.step - 1);
+}
+
+function nextStep() {
+    if (state.step < 5) {
+        goToStep(state.step + 1);
+    } else if (state.step === 5) {
+        submitBooking();
+    }
+}
+
+function updateNextButton() {
+    const btn = document.getElementById('btn-next');
+    let ok = false;
+    if (state.step === 1) ok = !!state.provider;
+    if (state.step === 2) ok = !!state.service;
+    if (state.step === 3) ok = !!state.date && !!state.time;
+    if (state.step === 4) {
+        const n = document.getElementById('customer_name').value.trim();
+        const e = document.getElementById('customer_email').value.trim();
+        const p = document.getElementById('customer_phone').value.trim();
+        ok = n.length > 0 && e.includes('@') && p.length > 4;
+    }
+    if (state.step === 5) ok = document.getElementById('terms-check').checked;
+    btn.disabled = !ok;
+}
+
+function updateSummary() {
+    document.getElementById('sum-salon').textContent = state.provider ? state.provider.name : 'Not selected';
+    document.getElementById('sum-location').textContent = state.provider ? `${state.provider.address}, ${state.provider.city}` : '';
+    document.getElementById('sum-service').textContent = state.service ? state.service.name : 'Not selected';
+    document.getElementById('sum-duration').textContent = state.service ? state.service.duration : '';
+    document.getElementById('sum-datetime').textContent = (state.dateDisplay && state.timeDisplay) ? `${state.dateDisplay} • ${state.timeDisplay}` : 'Not selected';
+    document.getElementById('sum-price').textContent = state.service ? state.service.price_formatted : '—';
+}
+
+// STEP 1: Salons
+function filterSalonsByCity(city) {
+    state.cityFilter = city;
+    document.querySelectorAll('.city-pill').forEach(pill => {
+        const active = pill.dataset.city === city;
+        pill.classList.toggle('bg-[#0f2557]', active);
+        pill.classList.toggle('text-white', active);
+        pill.classList.toggle('border-[#0f2557]', active);
+        pill.classList.toggle('bg-slate-50', !active);
+        pill.classList.toggle('text-slate-600', !active);
+        pill.classList.toggle('border-slate-200', !active);
+    });
+    renderSalons();
+}
+
+function sortSalonsByGps() {
+    if (!navigator.geolocation) return alert('Geolocation not supported.');
+    document.getElementById('gps-sort-label').textContent = 'Locating...';
+    navigator.geolocation.getCurrentPosition(pos => {
+        const uLat = pos.coords.latitude, uLng = pos.coords.longitude;
+        PROVIDERS.forEach(p => {
+            if (p.latitude && p.longitude) {
+                const R = 6371, dLat = (p.latitude - uLat) * Math.PI / 180, dLon = (p.longitude - uLng) * Math.PI / 180;
+                const a = Math.sin(dLat/2)**2 + Math.cos(uLat*Math.PI/180)*Math.cos(p.latitude*Math.PI/180)*Math.sin(dLon/2)**2;
+                p.distanceKm = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            } else {
+                p.distanceKm = 99999;
+            }
+        });
+        PROVIDERS.sort((a, b) => a.distanceKm - b.distanceKm);
+        document.getElementById('gps-sort-label').textContent = 'Sorted Nearest';
+        renderSalons();
+    }, () => {
+        document.getElementById('gps-sort-label').textContent = 'Near Me';
+    });
+}
+
+function renderSalons() {
+    const q = (document.getElementById('salon-search-input')?.value || '').toLowerCase().trim();
+    const list = document.getElementById('salons-list');
+    const filtered = PROVIDERS.filter(p => {
+        const matchCity = !state.cityFilter || p.city === state.cityFilter;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.address.toLowerCase().includes(q) || (p.district || '').toLowerCase().includes(q);
+        return matchCity && matchQ;
+    });
+
+    if (filtered.length === 0) {
+        list.innerHTML = '<p class="text-xs text-slate-400 py-8 text-center">No salons matched your filter.</p>';
+        return;
+    }
+
+    list.innerHTML = filtered.map((p, idx) => {
+        const selected = state.provider && state.provider.id === p.id;
+        const distBadge = (p.distanceKm && p.distanceKm < 99999)
+            ? `<span class="px-2 py-0.5 text-[10px] font-semibold rounded bg-emerald-50 text-emerald-700">${idx === 0 ? 'Nearest • ' : ''}${p.distanceKm.toFixed(1)} km</span>`
+            : '';
+        return `
+            <div onclick="selectProvider(${p.id})"
+                 class="p-3.5 rounded-xl border cursor-pointer transition-all flex items-center justify-between gap-3
+                 ${selected ? 'border-[#0f2557] bg-blue-50/40 ring-1 ring-[#0f2557]' : 'border-slate-200 hover:border-[#0f2557]/50 bg-white'}">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-bold text-slate-900 truncate">${p.name}</span>
+                        ${distBadge}
+                    </div>
+                    <p class="text-xs text-slate-500 truncate m-0 mt-0.5">${p.address}, ${p.city} • ${p.hours}</p>
+                </div>
+                <span class="text-xs font-semibold text-[#0f2557] shrink-0">${p.services.length} services →</span>
+            </div>
+        `;
+    }).join('');
+}
+
+function selectProvider(id) {
+    const picked = PROVIDERS.find(p => p.id === id);
+    if (!picked) return;
+    if (!state.provider || state.provider.id !== id) {
+        state.service = null;
+        state.time = null;
+        state.timeDisplay = null;
+    }
+    state.provider = picked;
+    state.serviceCategory = 'all';
+    goToStep(2);
+}
+
+// STEP 2: Services
+function renderServiceCategories() {
+    const container = document.getElementById('service-category-tabs');
+    const cats = new Map();
+    state.provider.services.forEach(s => cats.set(s.category_slug, s.category_name));
+    let html = `<button type="button" onclick="setServiceCategory('all')" class="px-2.5 py-1 rounded-md text-xs font-semibold border cursor-pointer ${state.serviceCategory === 'all' ? 'bg-[#0f2557] text-white border-[#0f2557]' : 'bg-slate-50 text-slate-600 border-slate-200'}">All</button>`;
+    cats.forEach((name, slug) => {
+        const active = state.serviceCategory === slug;
+        html += `<button type="button" onclick="setServiceCategory('${slug}')" class="px-2.5 py-1 rounded-md text-xs font-medium border cursor-pointer ${active ? 'bg-[#0f2557] text-white border-[#0f2557]' : 'bg-slate-50 text-slate-600 border-slate-200'}">${name}</button>`;
+    });
+    container.innerHTML = html;
+}
+
+function setServiceCategory(slug) {
+    state.serviceCategory = slug;
+    renderServiceCategories();
+    renderServices();
+}
+
+function renderServices() {
+    const q = (document.getElementById('service-search-input')?.value || '').toLowerCase().trim();
+    const list = document.getElementById('services-list');
+    const filtered = state.provider.services.filter(s => {
+        const matchCat = state.serviceCategory === 'all' || s.category_slug === state.serviceCategory;
+        const matchQ = !q || s.name.toLowerCase().includes(q);
+        return matchCat && matchQ;
+    });
+
+    if (filtered.length === 0) {
+        list.innerHTML = '<p class="text-xs text-slate-400 py-8 text-center">No services found.</p>';
+        return;
+    }
+
+    list.innerHTML = filtered.map(s => {
+        const selected = state.service && state.service.id === s.id;
+        return `
+            <div onclick="selectService(${s.id})"
+                 class="p-3.5 rounded-xl border cursor-pointer transition-all flex items-center justify-between gap-3
+                 ${selected ? 'border-[#0f2557] bg-blue-50/40 ring-1 ring-[#0f2557]' : 'border-slate-200 hover:border-[#0f2557]/50 bg-white'}">
+                <div class="min-w-0">
+                    <div class="text-sm font-bold text-slate-900 truncate">${s.name}</div>
+                    <div class="text-xs text-slate-500 m-0 mt-0.5">${s.category_name} • ${s.duration}</div>
+                </div>
+                <span class="text-xs font-bold text-[#0f2557] tabular-nums shrink-0">${s.price_formatted}</span>
+            </div>
+        `;
+    }).join('');
+}
+
+function selectService(id) {
+    state.service = state.provider.services.find(s => s.id === id) || null;
+    state.time = null;
+    state.timeDisplay = null;
+    goToStep(3);
+    if (state.date) loadSlots();
+}
+
+// STEP 3: Calendar & Slots
+function changeMonth(delta) {
+    state.calMonth += delta;
+    if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+    if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+    renderCalendar();
+}
+
+function renderCalendar() {
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    document.getElementById('calendar-month-label').textContent = `${months[state.calMonth]} ${state.calYear}`;
+
+    const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
+    const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+    const today = new Date(); today.setHours(0,0,0,0);
+
+    let html = '';
+    for (let i = 0; i < firstDay; i++) html += '<div></div>';
+
+    for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(state.calYear, state.calMonth, d);
+        const iso = `${state.calYear}-${String(state.calMonth + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const isPast = dt < today;
+        const isSel = state.date === iso;
+
+        if (isPast) {
+            html += `<span class="py-1.5 text-xs text-slate-300">${d}</span>`;
+        } else {
+            html += `<button type="button" onclick="pickDate('${iso}')"
+                class="py-1.5 rounded-lg text-xs font-semibold border-none cursor-pointer transition-colors
+                ${isSel ? 'bg-[#0f2557] text-white' : 'bg-white hover:bg-blue-50 text-slate-700'}">${d}</button>`;
+        }
+    }
+    document.getElementById('calendar-days').innerHTML = html;
+}
+
+function pickDate(iso) {
+    state.date = iso;
+    state.time = null;
+    state.timeDisplay = null;
+    const parts = iso.split('-');
+    const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+    state.dateDisplay = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    document.getElementById('selected-date-label').textContent = state.dateDisplay;
+    renderCalendar();
+    updateSummary();
+    updateNextButton();
+    loadSlots();
+}
+
+async function loadSlots() {
+    if (!state.date || !state.service) return;
+    const box = document.getElementById('slots-container');
+    box.innerHTML = '<p class="col-span-full text-xs text-slate-400 py-4 text-center">Loading available slots...</p>';
+
+    try {
+        const res = await fetch(`{{ route('booking.slots') }}?date=${state.date}&service_id=${state.service.id}`);
+        const data = await res.json();
+        if (!data.slots || data.slots.length === 0) {
+            box.innerHTML = '<p class="col-span-full text-xs text-slate-400 py-4 text-center">No slots available on this date.</p>';
             return;
         }
-        const btnText = document.getElementById('nearest-salon-text');
-        btnText.textContent = 'Locating...';
-
-        navigator.geolocation.getCurrentPosition(
-            (pos) => {
-                const userLat = pos.coords.latitude;
-                const userLng = pos.coords.longitude;
-                const select = document.getElementById('provider-filter');
-                const options = Array.from(select.options).slice(1);
-
-                options.forEach(opt => {
-                    const lat = parseFloat(opt.dataset.lat);
-                    const lng = parseFloat(opt.dataset.lng);
-                    if (!isNaN(lat) && !isNaN(lng)) {
-                        const d = haversineKm(userLat, userLng, lat, lng);
-                        opt.dataset.distance = d;
-                        opt.textContent = `${opt.dataset.name} — ${opt.dataset.district} (${d.toFixed(1)} km away)`;
-                    } else {
-                        opt.dataset.distance = 99999;
-                    }
-                });
-
-                options.sort((a, b) => parseFloat(a.dataset.distance) - parseFloat(b.dataset.distance));
-                options.forEach(opt => select.appendChild(opt));
-
-                if (options.length > 0 && parseFloat(options[0].dataset.distance) < 99999) {
-                    select.value = options[0].value;
-                    handleProviderChange(options[0].value);
-                }
-                btnText.textContent = 'Nearest Selected';
-            },
-            () => {
-                btnText.textContent = 'Nearest Salon';
-                alert('Unable to access your location. You can choose any salon from the dropdown.');
-            },
-            { enableHighAccuracy: true, timeout: 8000 }
-        );
-    }
-
-    function haversineKm(lat1, lon1, lat2, lon2) {
-        const R = 6371;
-        const dLat = (lat2 - lat1) * Math.PI / 180;
-        const dLon = (lon2 - lon1) * Math.PI / 180;
-        const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-                  Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                  Math.sin(dLon/2) * Math.sin(dLon/2);
-        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
-    function applyCombinedFilter(query) {
-        const serviceItems = document.querySelectorAll('.service-item');
-        const categoryGroups = document.querySelectorAll('.category-group');
-        const categoryTabs = document.getElementById('category-tabs');
-        const noResults = document.getElementById('no-results');
-        let hasResults = false;
-
-        categoryTabs.classList.add('opacity-50', 'pointer-events-none');
-
-        serviceItems.forEach(item => {
-            const nameMatch = !query || item.dataset.name.includes(query);
-            const providerMatch = !selectedProviderId || item.dataset.providerId === selectedProviderId;
-            const match = nameMatch && providerMatch;
-            item.style.display = match ? 'block' : 'none';
-            if (match) hasResults = true;
-        });
-
-        categoryGroups.forEach(group => {
-            const visibleChildren = Array.from(group.querySelectorAll('.service-item')).filter(el => el.style.display === 'block');
-            if (visibleChildren.length > 0) {
-                group.classList.remove('hidden');
-                group.querySelector('.category-title').classList.remove('hidden');
-            } else {
-                group.classList.add('hidden');
+        box.innerHTML = data.slots.map(slot => {
+            const sel = state.time === slot.time;
+            if (!slot.available) {
+                return `<span class="py-2 px-2 rounded-lg text-xs text-center bg-slate-100 text-slate-300 line-through">${slot.display}</span>`;
             }
-        });
-
-        noResults.classList.toggle('hidden', hasResults);
+            return `<button type="button" onclick="pickSlot('${slot.time}', '${slot.display}')"
+                class="py-2 px-2 rounded-lg text-xs font-semibold border cursor-pointer transition-colors
+                ${sel ? 'bg-[#0f2557] text-white border-[#0f2557]' : 'bg-white text-slate-700 border-slate-200 hover:border-[#0f2557]'}">${slot.display}</button>`;
+        }).join('');
+    } catch {
+        box.innerHTML = '<p class="col-span-full text-xs text-red-500 py-4 text-center">Failed to load slots.</p>';
     }
+}
 
-    function handleSearch(e) {
-        const query = e.target.value.toLowerCase().trim();
-        if (query || selectedProviderId) {
-            applyCombinedFilter(query);
-        } else {
-            document.getElementById('category-tabs').classList.remove('opacity-50', 'pointer-events-none');
-            const activeTab = document.querySelector('.category-tab.active');
-            filterCategory(activeTab.dataset.category, activeTab);
-        }
-    }
+function pickSlot(time, display) {
+    state.time = time;
+    state.timeDisplay = display;
+    loadSlots();
+    updateSummary();
+    updateNextButton();
+}
 
-    function handleServiceSelection(input) {
-        selectedService = {
-            id: input.value,
-            name: input.dataset.name,
-            priceRwf: parseFloat(input.dataset.priceRwf),
-            priceUsd: parseFloat(input.dataset.priceUsd),
-            priceFormatted: input.dataset.priceFormatted
-        };
-        updateRunningTotal();
-        validateStep();
-    }
+// STEP 5: Review & Submit
+function populateReview() {
+    document.getElementById('rev-salon').textContent = state.provider.name;
+    document.getElementById('rev-address').textContent = `${state.provider.address}, ${state.provider.city}`;
+    document.getElementById('rev-service').textContent = `${state.service.name} (${state.service.duration})`;
+    document.getElementById('rev-datetime').textContent = `${state.dateDisplay} at ${state.timeDisplay}`;
+    document.getElementById('rev-client').textContent = `${document.getElementById('customer_name').value} (${document.getElementById('customer_phone').value})`;
+    document.getElementById('rev-price').textContent = state.service.price_formatted;
+}
 
-    function updateRunningTotal() {
-        if (!selectedService) return;
-        const currency = localStorage.getItem('currency') || 'RWF';
-        if (currency === 'USD') {
-            document.getElementById('running-total').textContent = '$' + selectedService.priceUsd.toFixed(2);
-        } else {
-            document.getElementById('running-total').textContent = new Intl.NumberFormat().format(selectedService.priceRwf) + ' RWF';
-        }
-    }
+async function submitBooking() {
+    const btn = document.getElementById('btn-next');
+    const errBox = document.getElementById('booking-error-box');
+    errBox.classList.add('hidden');
+    btn.disabled = true;
+    btn.textContent = 'Confirming...';
 
-    function filterCategory(category, btn) {
-        // Reset Search if active
-        document.getElementById('service-search').value = '';
-        document.getElementById('no-results').classList.add('hidden');
-        document.getElementById('category-tabs').classList.remove('opacity-50', 'pointer-events-none');
-
-        // Update Tabs
-        document.querySelectorAll('.category-tab').forEach(el => el.classList.remove('active', 'bg-[#0f2557]', 'text-white', 'shadow-lg', 'border-transparent'));
-        document.querySelectorAll('.category-tab').forEach(el => el.classList.add('border-slate-200', 'text-slate-600'));
-        
-        btn.classList.add('active', 'bg-[#0f2557]', 'text-white', 'shadow-lg', 'border-transparent');
-        btn.classList.remove('border-slate-200', 'text-slate-600');
-
-        // Filter Grid
-        document.querySelectorAll('.category-group').forEach(group => {
-            const isMatch = group.dataset.category === category;
-            group.classList.toggle('hidden', !isMatch);
-            // Hide titles in category mode since tab is active
-            group.querySelector('.category-title').classList.add('hidden'); 
-            
-            // Show all items in the group
-            group.querySelectorAll('.service-item').forEach(item => item.style.display = 'block');
-        });
-    }
-
-    function validateStep() {
-        let valid = false;
-        if (currentStep === 1) valid = !!selectedService;
-        if (currentStep === 2) valid = !!selectedDate && !!selectedTime;
-        if (currentStep === 3) {
-            const name = document.getElementById('customer-name').value;
-            const email = document.getElementById('customer-email').value;
-            const phone = document.getElementById('customer-phone').value;
-            valid = name && email && phone;
-        }
-
-        document.getElementById('next-btn').disabled = !valid;
-    }
-
-    // Input listeners for Step 3 validation
-    ['customer-name', 'customer-email', 'customer-phone'].forEach(id => {
-        document.getElementById(id)?.addEventListener('input', validateStep);
-    });
-
-    function nextStep() {
-        if (currentStep < 4) {
-            // Logic for pre-Step 4 update
-            if (currentStep === 3) updateSummary();
-            
-            showStep(currentStep + 1);
-        }
-    }
-
-    function prevStep() {
-        if (currentStep > 1) {
-            showStep(currentStep - 1);
-        }
-    }
-
-    function showStep(step) {
-        // Hide all
-        document.querySelectorAll('.step-content').forEach(el => el.classList.add('hidden'));
-        document.getElementById(`step-${step}`).classList.remove('hidden');
-
-        // Update Progress
-        document.getElementById('current-step-display').textContent = step;
-        document.getElementById('progress-bar').style.width = (step / 4 * 100) + '%';
-        
-        currentStep = step;
-
-        // Button logic
-        const prevBtn = document.getElementById('prev-btn');
-        const nextBtn = document.getElementById('next-btn');
-        const confirmBtn = document.getElementById('confirm-btn');
-
-        prevBtn.classList.toggle('hidden', step === 1);
-        
-        if (step === 4) {
-            nextBtn.classList.add('hidden');
-            confirmBtn.classList.remove('hidden');
-            confirmBtn.disabled = !document.getElementById('terms-checkbox').checked;
-        } else {
-            nextBtn.classList.remove('hidden');
-            confirmBtn.classList.add('hidden');
-            validateStep();
-        }
-
-        // Auto scroll to top of wizard content
-        document.querySelector('.overflow-y-auto').scrollTop = 0;
-    }
-
-    function loadTimeSlots() {
-        const container = document.getElementById('time-slots-container');
-        container.innerHTML = '<div class="col-span-full text-center py-4"><div class="spinner border-2 border-[#0f2557] border-t-transparent w-6 h-6 rounded-full animate-spin mx-auto"></div></div>';
-        
-        // Mocking fetching logic via route to reuse existing controller
-        fetch(`{{ route('booking.slots') }}?date=${selectedDate}&service_id=${selectedService.id}`)
-            .then(res => res.json())
-            .then(data => {
-                if (!data.slots.length) {
-                    container.innerHTML = '<div class="col-span-full text-center text-slate-500 py-4">No slots available</div>';
-                    return;
-                }
-                container.innerHTML = data.slots.map(slot => `
-                    <button type="button" 
-                            class="time-slot p-3 text-sm font-medium rounded-lg border border-slate-200 hover:border-[#0f2557] hover:text-[#0f2557] transition-all disabled:opacity-50 disabled:cursor-not-allowed ${!slot.available ? 'opacity-50 cursor-not-allowed' : ''}"
-                            onclick="selectTimeSlot('${slot.time}', '${slot.display}')"
-                            ${!slot.available ? 'disabled' : ''}>
-                        ${slot.display}
-                    </button>
-                `).join('');
-            });
-    }
-
-    function selectTimeSlot(time, display) {
-        selectedTime = { time, display };
-        document.getElementById('booking-time').value = time;
-        
-        // Visual selection
-        document.querySelectorAll('.time-slot').forEach(el => el.classList.remove('selected', 'bg-[#0f2557]', 'text-white'));
-        event.target.classList.add('selected', 'bg-[#0f2557]', 'text-white');
-        
-        validateStep();
-    }
-
-    function updateSummary() {
-        document.getElementById('summary-service').textContent = selectedService.name;
-        // Fix date parsing to avoid timezone issues
-        const dateParts = selectedDate.split('-');
-        const dateObj = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
-        document.getElementById('summary-date').textContent = dateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
-        document.getElementById('summary-time').textContent = selectedTime.display;
-        
-        const countryCode = document.getElementById('country-code').value;
-        const phone = document.getElementById('customer-phone').value;
-        
-        document.getElementById('summary-name').textContent = document.getElementById('customer-name').value;
-        
-        // Format price based on current currency
-        const currency = localStorage.getItem('currency') || 'RWF';
-        if (currency === 'USD') {
-            document.getElementById('summary-price').textContent = '$' + selectedService.priceUsd.toFixed(2);
-        } else {
-            document.getElementById('summary-price').textContent = new Intl.NumberFormat().format(selectedService.priceRwf) + ' RWF';
-        }
-    }
-
-    function submitBooking(e) {
-        e.preventDefault();
-        const btn = document.getElementById('confirm-btn');
-        btn.disabled = true;
-        btn.innerHTML = '<div class="spinner border-2 border-white border-t-transparent w-5 h-5 rounded-full animate-spin"></div> Processing...';
-
-        const formData = new FormData(document.getElementById('booking-form'));
-        
-        // Combine country code and phone
-        const countryCode = document.getElementById('country-code').value;
-        const phone = document.getElementById('customer-phone').value;
-        formData.set('customer_phone', countryCode + ' ' + phone);
-
-        fetch('{{ route('booking.store') }}', {
+    try {
+        const res = await fetch(`{{ route('booking.store') }}`, {
             method: 'POST',
             headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                'Accept': 'application/json'
             },
-            body: formData
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) {
-                document.getElementById('action-bar').classList.add('hidden');
-                document.querySelectorAll('.step-content').forEach(el => el.classList.add('hidden'));
-                document.getElementById('booking-success').classList.remove('hidden');
-                document.getElementById('booking-reference').textContent = data.booking.reference;
-            } else {
-                alert('Booking failed: ' + (data.message || 'Unknown error'));
-                btn.disabled = false;
-                btn.textContent = 'Confirm Booking';
-            }
-        })
-        .catch(err => {
-            alert('Error processing booking');
-            console.error(err);
-            btn.disabled = false;
-            btn.textContent = 'Confirm Booking';
+            body: JSON.stringify({
+                service_id: state.service.id,
+                customer_name: document.getElementById('customer_name').value.trim(),
+                customer_email: document.getElementById('customer_email').value.trim(),
+                customer_phone: document.getElementById('customer_phone').value.trim(),
+                booking_date: state.date,
+                booking_time: state.time,
+                notes: document.getElementById('notes').value.trim(),
+            }),
         });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            const firstErr = data.errors ? Object.values(data.errors)[0][0] : (data.message || 'Could not complete booking.');
+            errBox.textContent = firstErr;
+            errBox.classList.remove('hidden');
+            btn.disabled = false;
+            btn.textContent = 'Confirm Booking →';
+            return;
+        }
+
+        document.querySelectorAll('.lp-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('wizard-footer').classList.add('hidden');
+        document.getElementById('step-confirmed').classList.remove('hidden');
+        document.getElementById('conf-ref').textContent = data.booking.reference;
+        document.getElementById('conf-salon').textContent = data.booking.provider;
+        document.getElementById('conf-service').textContent = data.booking.service;
+        document.getElementById('conf-when').textContent = `${data.booking.date} • ${data.booking.time}`;
+        document.getElementById('conf-price').textContent = data.booking.price;
+        document.getElementById('conf-track-link').href = `{{ route('booking.my-bookings') }}?reference=${encodeURIComponent(data.booking.reference)}`;
+    } catch {
+        errBox.textContent = 'Network error. Please try again.';
+        errBox.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Confirm Booking →';
     }
+}
 </script>
 @endpush
-@endsection
