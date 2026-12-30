@@ -47,12 +47,12 @@
                 </button>
             </div>
             <nav class="flex flex-col gap-3">
-                <a href="{{ route('home') }}" class="text-base font-medium py-2.5 border-b border-gray-100 text-[#0f2557]">Home</a>
-                <a href="{{ route('providers.index') }}" class="text-base font-medium py-2.5 border-b border-gray-100 text-[#0f2557]">Salons</a>
-                <a href="{{ route('services.index') }}" class="text-base font-medium py-2.5 border-b border-gray-100 text-[#0f2557]">Services</a>
-                <a href="{{ route('booking.my-bookings') }}" class="text-base font-medium py-2.5 border-b border-gray-100 text-[#0f2557]">My Bookings</a>
-                <a href="https://divahousebeauty.com" target="_blank" class="text-base font-medium py-2.5 border-b border-gray-100 text-[#0f2557]">Shopping</a>
-                <a href="{{ route('booking.create') }}" class="text-base font-medium py-2.5 border-b border-gray-100 text-[#0f2557]">Book Now</a>
+                <a href="{{ route('home') }}" class="text-base font-medium py-2.5 border-b border-gray-100 {{ request()->routeIs('home') ? 'text-[#c59b49] font-semibold' : 'text-[#0f2557]' }}">Home</a>
+                <a href="{{ route('providers.index') }}" class="text-base font-medium py-2.5 border-b border-gray-100 {{ request()->routeIs('providers.*') ? 'text-[#c59b49] font-semibold' : 'text-[#0f2557]' }}">Salons</a>
+                <a href="{{ route('services.index') }}" class="text-base font-medium py-2.5 border-b border-gray-100 {{ request()->routeIs('services.*') ? 'text-[#c59b49] font-semibold' : 'text-[#0f2557]' }}">Services</a>
+                <a href="{{ route('booking.my-bookings') }}" class="text-base font-medium py-2.5 border-b border-gray-100 {{ request()->routeIs('booking.my-bookings') ? 'text-[#c59b49] font-semibold' : 'text-[#0f2557]' }}">My Bookings</a>
+                <a href="https://academy.divahousebeauty.com" target="_blank" class="text-base font-medium py-2.5 border-b border-gray-100 text-[#0f2557]">Beauty Academy</a>
+                <a href="https://divahousebeauty.com" target="_blank" class="text-base font-medium py-2.5 border-b border-gray-100 text-[#0f2557]">Diva House Shop</a>
             </nav>
             <div class="mt-6 space-y-3">
                 @guest
