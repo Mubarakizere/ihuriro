@@ -74,30 +74,22 @@
             <tbody class="divide-y divide-slate-100">
                 @forelse($services as $service)
                     <tr class="hover:bg-slate-50/60 transition-colors">
-                        <td class="py-3.5 px-4">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
-                                    @include('components.service-icon', ['icon' => $service->icon])
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="text-xs font-semibold text-slate-900 truncate">{{ $service->name }}</div>
-                                    <div class="text-[11px] text-slate-400 truncate max-w-[240px]">{{ $service->description }}</div>
-                                </div>
-                            </div>
+                        <td class="py-2.5 px-4 text-xs font-semibold text-slate-900">
+                            {{ $service->name }}
                         </td>
-                        <td class="py-3.5 px-4 text-xs text-slate-700">
+                        <td class="py-2.5 px-4 text-xs text-slate-700">
                             {{ $service->provider->name ?? 'Unassigned' }}
                         </td>
-                        <td class="py-3.5 px-4">
+                        <td class="py-2.5 px-4">
                             <span class="inline-flex px-2 py-0.5 text-[11px] font-medium rounded-md bg-slate-100 text-slate-700 border border-slate-200/60">
                                 {{ $service->category?->name ?? '—' }}
                             </span>
                         </td>
-                        <td class="py-3.5 px-4 text-xs text-slate-600 tabular-nums">{{ $service->formatted_duration }}</td>
-                        <td class="py-3.5 px-4 text-xs font-semibold text-slate-900 text-right tabular-nums">
+                        <td class="py-2.5 px-4 text-xs text-slate-600 tabular-nums">{{ $service->formatted_duration }}</td>
+                        <td class="py-2.5 px-4 text-xs font-semibold text-slate-900 text-right tabular-nums">
                             {{ number_format($service->price_rwf) }} RWF
                         </td>
-                        <td class="py-3.5 px-4 text-center">
+                        <td class="py-2.5 px-4 text-center">
                             <form method="POST" action="{{ route('admin.services.toggle-active', $service) }}" class="m-0">
                                 @csrf
                                 @method('PATCH')
@@ -109,7 +101,7 @@
                                 </button>
                             </form>
                         </td>
-                        <td class="py-3.5 px-4 text-right">
+                        <td class="py-2.5 px-4 text-right">
                             <div class="inline-flex items-center gap-1.5">
                                 <a href="{{ route('admin.services.edit', $service) }}"
                                    class="px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 no-underline transition-colors">

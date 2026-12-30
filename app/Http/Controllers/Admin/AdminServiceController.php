@@ -27,7 +27,7 @@ class AdminServiceController extends Controller
             $query->where('provider_id', $request->provider_id);
         }
 
-        $services = $query->orderBy('sort_order')->paginate(15);
+        $services = $query->orderBy('sort_order')->paginate(10);
         $categories = Category::orderBy('name')->get();
         $providers = Provider::orderBy('name')->get();
 
