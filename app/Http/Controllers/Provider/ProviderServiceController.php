@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Service;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ProviderServiceController extends Controller
@@ -23,10 +24,14 @@ class ProviderServiceController extends Controller
             $query->where('category_id', $request->category);
         }
 
-        $services = $query->orderBy('sort_order')->paginate(15);
+        $services = $query->orderBy('sort_order')->orderBy('name')->paginate(10);
         $categories = Category::orderBy('name')->get();
+        $categoryCounts = $provider->services()
+            ->select('category_id', DB::raw('COUNT(*) as total'))
+            ->groupBy('category_id')
+            ->pluck('total', 'category_id');
 
-        return view('provider.services.index', compact('provider', 'services', 'categories'));
+        return view('provider.services.index', compact('provider', 'services', 'categories', 'categoryCounts'));
     }
 
     public function create()

@@ -25,7 +25,7 @@
                         class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[#0f2557]">
                     <option value="">Select a provider</option>
                     @foreach($providers as $provider)
-                        <option value="{{ $provider->id }}" {{ old('provider_id') == $provider->id ? 'selected' : '' }}>
+                        <option value="{{ $provider->id }}" {{ old('provider_id', $selectedProviderId) == $provider->id ? 'selected' : '' }}>
                             {{ $provider->name }} ({{ $provider->district ?? $provider->city }})
                         </option>
                     @endforeach

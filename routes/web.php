@@ -47,6 +47,7 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     Route::patch('providers/{provider}/toggle-active', [AdminProviderController::class, 'toggleActive'])->name('providers.toggle-active');
     Route::resource('services', AdminServiceController::class);
     Route::patch('services/{service}/toggle-active', [AdminServiceController::class, 'toggleActive'])->name('services.toggle-active');
+    Route::post('services/copy-from-provider', [AdminServiceController::class, 'copyFromProvider'])->name('services.copy');
     Route::get('bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
     Route::patch('bookings/{booking}/status', [AdminBookingController::class, 'updateStatus'])->name('bookings.update-status');
 });
