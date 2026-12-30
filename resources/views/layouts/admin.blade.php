@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin') - IHURIRO</title>
+    <link rel="icon" type="image/png" href="/images/logo.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,9 +50,7 @@
         <!-- Brand -->
         <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800/80 shrink-0">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 no-underline">
-                <div class="w-7 h-7 rounded-md bg-white text-[#0a1628] flex items-center justify-center font-bold text-xs tracking-tight" style="font-family: 'Outfit', sans-serif;">
-                    IH
-                </div>
+                <img src="/images/logo.png" alt="IHURIRO" class="w-8 h-8 object-contain rounded bg-white/95 p-0.5">
                 <div class="flex items-baseline gap-2">
                     <span class="text-[15px] font-bold tracking-tight text-white" style="font-family: 'Outfit', sans-serif;">IHURIRO</span>
                     <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Admin</span>

@@ -4,7 +4,7 @@
         <div class="flex items-center justify-between h-16 sm:h-[72px] gap-4">
             <!-- Logo -->
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 group shrink-0 no-underline">
-                <span class="w-8 h-8 rounded-lg bg-[#0f2557] text-white flex items-center justify-center font-display font-bold text-xs tracking-tight">IH</span>
+                <img src="/images/logo.png" alt="IHURIRO" class="w-9 h-9 object-contain">
                 <span class="font-display text-xl font-bold text-[#0f2557] tracking-tight group-hover:opacity-80 transition-opacity">IHURIRO</span>
             </a>
 

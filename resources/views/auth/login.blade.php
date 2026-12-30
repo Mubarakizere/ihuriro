@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Sign In - IHURIRO</title>
+    <link rel="icon" type="image/png" href="/images/logo.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,7 +29,7 @@
             <!-- Brand -->
             <div class="relative z-10">
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 text-white no-underline">
-                    <span class="w-9 h-9 rounded-lg bg-[#c59b49] text-[#0d1526] flex items-center justify-center font-serif-display font-bold text-base">IH</span>
+                    <img src="/images/logo.png" alt="IHURIRO" class="w-10 h-10 object-contain rounded-lg bg-white/95 p-0.5">
                     <span class="font-serif-display text-xl font-semibold tracking-wide">IHURIRO</span>
                 </a>
             </div>
@@ -99,7 +100,7 @@
             <!-- Top Bar -->
             <div class="flex items-center justify-between">
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-2 text-[#0d1526] no-underline">
-                    <span class="w-7 h-7 rounded-md bg-[#c59b49] text-[#0d1526] flex items-center justify-center font-serif-display font-bold text-xs">IH</span>
+                    <img src="/images/logo.png" alt="IHURIRO" class="w-8 h-8 object-contain">
                     <span class="lg:hidden font-serif-display text-base font-semibold">IHURIRO</span>
                 </a>
                 <p class="text-xs text-slate-500 m-0">
