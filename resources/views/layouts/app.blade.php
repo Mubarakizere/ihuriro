@@ -49,6 +49,7 @@
                 <a href="{{ route('home') }}" class="text-lg font-medium py-3 border-b border-gray-100 text-[#0f2557]">Home</a>
                 <a href="{{ route('providers.index') }}" class="text-lg font-medium py-3 border-b border-gray-100 text-[#0f2557]">Salons</a>
                 <a href="{{ route('services.index') }}" class="text-lg font-medium py-3 border-b border-gray-100 text-[#0f2557]">Services</a>
+                <a href="{{ route('booking.my-bookings') }}" class="text-lg font-medium py-3 border-b border-gray-100 text-[#0f2557]">My Bookings</a>
                 <a href="https://divahousebeauty.com" target="_blank" class="text-lg font-medium py-3 border-b border-gray-100 text-[#0f2557]">Shopping</a>
                 <a href="{{ route('booking.create') }}" class="text-lg font-medium py-3 border-b border-gray-100 text-[#0f2557]">Book Now</a>
             </nav>

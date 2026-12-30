@@ -11,8 +11,9 @@
                 <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}">Home</a>
                 <a href="{{ route('providers.index') }}" class="nav-link {{ request()->routeIs('providers.*') ? 'active' : '' }}">Salons</a>
                 <a href="{{ route('services.index') }}" class="nav-link {{ request()->routeIs('services.*') ? 'active' : '' }}">Services</a>
+                <a href="{{ route('booking.my-bookings') }}" class="nav-link {{ request()->routeIs('booking.my-bookings') ? 'active' : '' }}">My Bookings</a>
                 <a href="https://divahousebeauty.com" target="_blank" class="nav-link font-medium hover:text-[#0f2557]">Shopping</a>
-                <a href="{{ route('booking.create') }}" class="nav-link {{ request()->routeIs('booking.*') ? 'active' : '' }}">Book Now</a>
+                <a href="{{ route('booking.create') }}" class="nav-link {{ request()->routeIs('booking.create') ? 'active' : '' }}">Book Now</a>
             </nav>
             
             <!-- Right Side -->

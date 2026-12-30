@@ -34,6 +34,8 @@ Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('servic
 Route::get('/book', [BookingController::class, 'create'])->name('booking.create');
 Route::post('/book', [BookingController::class, 'store'])->name('booking.store');
 Route::get('/api/available-slots', [BookingController::class, 'getAvailableSlots'])->name('booking.slots');
+Route::get('/my-bookings', [BookingController::class, 'myBookings'])->name('booking.my-bookings');
+Route::patch('/my-bookings/{booking}/cancel', [BookingController::class, 'cancelClientBooking'])->name('booking.cancel');
 
 // Admin Auth
 Route::get('/admin/login', [AdminAuthController::class, 'showLoginForm'])->name('admin.login');

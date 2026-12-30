@@ -6,11 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Provider;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AdminBookingController extends Controller
 {
     public function index(Request $request)
     {
+        $statusCounts = Booking::select('status', DB::raw('COUNT(*) as total'))
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
         $query = Booking::with(['service', 'provider']);
 
         if ($request->filled('search')) {
@@ -35,10 +40,10 @@ class AdminBookingController extends Controller
             $query->whereDate('booking_date', $request->date);
         }
 
-        $bookings = $query->latest()->paginate(20);
+        $bookings = $query->latest()->paginate(10);
         $providers = Provider::orderBy('name')->get();
 
-        return view('admin.bookings.index', compact('bookings', 'providers'));
+        return view('admin.bookings.index', compact('bookings', 'providers', 'statusCounts'));
     }
 
     public function updateStatus(Request $request, Booking $booking)

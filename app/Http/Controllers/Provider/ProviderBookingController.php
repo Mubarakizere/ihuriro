@@ -5,12 +5,19 @@ namespace App\Http\Controllers\Provider;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ProviderBookingController extends Controller
 {
     public function index(Request $request)
     {
         $provider = auth()->user()->provider;
+
+        $statusCounts = $provider->bookings()
+            ->select('status', DB::raw('COUNT(*) as total'))
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
         $query = $provider->bookings()->with('service');
 
         if ($request->filled('search')) {
@@ -30,9 +37,9 @@ class ProviderBookingController extends Controller
             $query->whereDate('booking_date', $request->date);
         }
 
-        $bookings = $query->latest()->paginate(20);
+        $bookings = $query->latest()->paginate(10);
 
-        return view('provider.bookings.index', compact('provider', 'bookings'));
+        return view('provider.bookings.index', compact('provider', 'bookings', 'statusCounts'));
     }
 
     public function updateStatus(Request $request, Booking $booking)

@@ -187,4 +187,51 @@ class BookingController extends Controller
 
         return response()->json(['slots' => $slots]);
     }
+
+    /**
+     * Client-level booking lookup page
+     */
+    public function myBookings(Request $request)
+    {
+        $bookings = collect();
+        $searched = $request->filled('email') || $request->filled('reference');
+
+        if ($searched) {
+            $query = Booking::with(['service', 'provider'])->latest();
+
+            if ($request->filled('reference')) {
+                $query->where('booking_reference', strtoupper(trim($request->reference)));
+            }
+
+            if ($request->filled('email')) {
+                $query->where('customer_email', strtolower(trim($request->email)));
+            }
+
+            $bookings = $query->get();
+        }
+
+        return view('booking.my-bookings', compact('bookings', 'searched'));
+    }
+
+    /**
+     * Allow a client to cancel their pending/confirmed booking
+     */
+    public function cancelClientBooking(Request $request, Booking $booking)
+    {
+        $request->validate([
+            'customer_email' => 'required|email',
+        ]);
+
+        if (strtolower($booking->customer_email) !== strtolower(trim($request->customer_email))) {
+            return back()->with('error', 'Email does not match this booking.');
+        }
+
+        if (!in_array($booking->status, ['pending', 'confirmed'])) {
+            return back()->with('error', 'Only pending or confirmed bookings can be cancelled.');
+        }
+
+        $booking->update(['status' => 'cancelled']);
+
+        return back()->with('success', "Booking {$booking->booking_reference} has been cancelled.");
+    }
 }
