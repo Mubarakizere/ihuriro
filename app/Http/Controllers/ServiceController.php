@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\City;
 use App\Models\Country;
 use App\Models\Provider;
@@ -11,7 +12,7 @@ use Illuminate\Http\Request;
 class ServiceController extends Controller
 {
     /**
-     * Display all services with Country, City, and Provider filtering
+     * Display paginated services with Country, City, Category, and Provider filtering
      */
     public function index(Request $request)
     {
@@ -33,7 +34,20 @@ class ServiceController extends Controller
                 $q->whereNull('provider_id')
                     ->orWhereHas('provider', fn ($pq) => $pq->active());
             })
-            ->orderBy('sort_order');
+            ->orderBy('sort_order')
+            ->orderBy('name');
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('category')) {
+            $query->whereHas('category', fn ($cq) => $cq->where('slug', $request->category));
+        }
 
         if ($request->filled('provider')) {
             $query->whereHas('provider', fn ($q) => $q->where('slug', $request->provider));
@@ -51,34 +65,27 @@ class ServiceController extends Controller
             });
         }
 
-        $services = $query->get()->groupBy(fn ($s) => $s->category?->slug ?? 'general');
+        $services = $query->paginate(12);
+        $categories = Category::orderBy('name')->get();
         $providers = Provider::active()->orderBy('name')->get();
         $selectedProviderSlug = $request->get('provider');
+        $selectedCategorySlug = $request->get('category');
 
         $countries = Country::where('is_active', true)
             ->with(['cities' => fn ($q) => $q->where('is_active', true)->orderBy('name')])
             ->orderBy('name')
             ->get();
 
-        $categoryLabels = [
-            'waxing' => 'Waxing Services',
-            'makeup' => 'Makeup & Beauty',
-            'lashes' => 'Lash Extensions',
-            'nails' => 'Nail Services',
-            'hair' => 'Hair Services',
-            'tattoo' => 'Tattoo',
-            'piercing' => 'Piercing',
-        ];
-
         return view('services.index', compact(
             'services',
+            'categories',
             'providers',
             'selectedProviderSlug',
+            'selectedCategorySlug',
             'countries',
             'selectedCountry',
             'selectedCity',
-            'activeCurrency',
-            'categoryLabels'
+            'activeCurrency'
         ));
     }
 

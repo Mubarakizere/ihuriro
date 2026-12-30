@@ -32,14 +32,14 @@
 
         <!-- Country Selector Pills -->
         @if($countries->count() > 0)
-            <div class="flex flex-wrap items-center gap-2 mb-5">
-                <a href="{{ route('services.index', request()->except(['country_id', 'city_id'])) }}"
+            <div class="flex flex-wrap items-center gap-2 mb-4">
+                <a href="{{ route('services.index', request()->except(['country_id', 'city_id', 'page'])) }}"
                    class="px-3.5 py-1.5 rounded-lg text-xs font-semibold no-underline border transition-colors
                    {{ !$selectedCountry && !$selectedCity ? 'bg-[#c59b49] text-white border-[#c59b49]' : 'bg-white/10 text-slate-200 border-white/15 hover:bg-white/20' }}">
                     All Countries
                 </a>
                 @foreach($countries as $country)
-                    <a href="{{ route('services.index', array_merge(request()->except('city_id'), ['country_id' => $country->id])) }}"
+                    <a href="{{ route('services.index', array_merge(request()->except(['city_id', 'page']), ['country_id' => $country->id])) }}"
                        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold no-underline border transition-colors
                        {{ $selectedCountry && $selectedCountry->id === $country->id ? 'bg-[#c59b49] text-white border-[#c59b49]' : 'bg-white/10 text-slate-200 border-white/15 hover:bg-white/20' }}">
                         {{ $country->name }} ({{ $country->currency ?? 'RWF' }})
@@ -51,13 +51,13 @@
             @if($selectedCountry && $selectedCountry->cities->count() > 0)
                 <div class="flex flex-wrap items-center gap-1.5 mb-5">
                     <span class="text-[11px] uppercase tracking-wider text-slate-400 mr-1">City:</span>
-                    <a href="{{ route('services.index', array_merge(request()->except('city_id'), ['country_id' => $selectedCountry->id])) }}"
+                    <a href="{{ route('services.index', array_merge(request()->except(['city_id', 'page']), ['country_id' => $selectedCountry->id])) }}"
                        class="px-2.5 py-1 rounded-md text-xs font-medium no-underline border transition-colors
                        {{ !$selectedCity ? 'bg-white text-[#0d1526] border-white' : 'bg-white/5 text-slate-300 border-white/15 hover:bg-white/15' }}">
                         All in {{ $selectedCountry->name }}
                     </a>
                     @foreach($selectedCountry->cities as $city)
-                        <a href="{{ route('services.index', ['country_id' => $selectedCountry->id, 'city_id' => $city->id]) }}"
+                        <a href="{{ route('services.index', array_merge(request()->except('page'), ['country_id' => $selectedCountry->id, 'city_id' => $city->id])) }}"
                            class="px-2.5 py-1 rounded-md text-xs font-medium no-underline border transition-colors
                            {{ $selectedCity && $selectedCity->id === $city->id ? 'bg-white text-[#0d1526] border-white' : 'bg-white/5 text-slate-300 border-white/15 hover:bg-white/15' }}">
                             {{ $city->name }}
@@ -67,188 +67,132 @@
             @endif
         @endif
 
-        <!-- Search & Salon Filter Bar -->
-        <div class="bg-white/95 backdrop-blur p-2 rounded-xl shadow-xl flex flex-col sm:flex-row gap-2 max-w-3xl">
+        <!-- Search & Salon Filter Form -->
+        <form method="GET" action="{{ route('services.index') }}"
+              class="bg-white/95 backdrop-blur p-2 rounded-xl shadow-xl flex flex-col sm:flex-row gap-2 max-w-3xl">
+            @if($selectedCountry) <input type="hidden" name="country_id" value="{{ $selectedCountry->id }}"> @endif
+            @if($selectedCity) <input type="hidden" name="city_id" value="{{ $selectedCity->id }}"> @endif
+            @if($selectedCategorySlug) <input type="hidden" name="category" value="{{ $selectedCategorySlug }}"> @endif
+
             <div class="relative flex-1">
                 <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
-                <input type="text" id="service-search" placeholder="Search services (e.g. Manicure, Lashes, Fade)..."
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search services (e.g. Manicure, Lashes, Fade)..."
                        class="w-full pl-10 pr-3 py-2.5 bg-transparent text-sm text-slate-900 placeholder-slate-400 focus:outline-none">
             </div>
 
-            <form method="GET" action="{{ route('services.index') }}" class="sm:w-60">
-                @if($selectedCountry) <input type="hidden" name="country_id" value="{{ $selectedCountry->id }}"> @endif
-                @if($selectedCity) <input type="hidden" name="city_id" value="{{ $selectedCity->id }}"> @endif
-                <select name="provider" onchange="this.form.submit()"
-                        class="w-full px-3.5 py-2.5 bg-slate-100 rounded-lg text-xs font-semibold text-slate-700 border-none focus:outline-none cursor-pointer">
-                    <option value="">All Salons</option>
-                    @foreach($providers as $provider)
-                        <option value="{{ $provider->slug }}" {{ $selectedProviderSlug === $provider->slug ? 'selected' : '' }}>
-                            {{ $provider->name }} ({{ $provider->district ?? $provider->city }})
-                        </option>
-                    @endforeach
-                </select>
-            </form>
-        </div>
+            <select name="provider" onchange="this.form.submit()"
+                    class="sm:w-60 px-3.5 py-2.5 bg-slate-100 rounded-lg text-xs font-semibold text-slate-700 border-none focus:outline-none cursor-pointer">
+                <option value="">All Salons</option>
+                @foreach($providers as $provider)
+                    <option value="{{ $provider->slug }}" {{ $selectedProviderSlug === $provider->slug ? 'selected' : '' }}>
+                        {{ $provider->name }} ({{ $provider->district ?? $provider->city }})
+                    </option>
+                @endforeach
+            </select>
+
+            <button type="submit"
+                    class="px-5 py-2.5 bg-[#c59b49] hover:bg-[#b58b3a] text-white text-xs font-bold tracking-wider uppercase rounded-lg border-none cursor-pointer shrink-0 transition-colors">
+                Search
+            </button>
+        </form>
     </div>
 </section>
 
-<!-- Category Tabs + Services Grid -->
+<!-- Category Tabs + Paginated Services Grid -->
 <section class="py-10 bg-[#f8fafc] min-h-[65vh]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Category Filter Bar -->
         <div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="category-filters">
-                <button type="button"
-                        class="filter-pill active whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0f2557] text-white border border-[#0f2557] cursor-pointer"
-                        data-filter="all">
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                <a href="{{ route('services.index', request()->except(['category', 'page'])) }}"
+                   class="whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold no-underline border transition-colors
+                   {{ !$selectedCategorySlug ? 'bg-[#0f2557] text-white border-[#0f2557]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#0f2557]' }}">
                     All
-                </button>
-                @foreach($services as $category => $categoryServices)
-                    @php $label = $categoryLabels[$category] ?? ucfirst($category); @endphp
-                    <button type="button"
-                            class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-[#0f2557] cursor-pointer"
-                            data-filter="{{ $category }}">
-                        {{ $label }} ({{ $categoryServices->count() }})
-                    </button>
+                </a>
+                @foreach($categories as $cat)
+                    <a href="{{ route('services.index', array_merge(request()->except('page'), ['category' => $cat->slug])) }}"
+                       class="whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-medium no-underline border transition-colors
+                       {{ $selectedCategorySlug === $cat->slug ? 'bg-[#0f2557] text-white border-[#0f2557]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#0f2557]' }}">
+                        {{ $cat->name }}
+                    </a>
                 @endforeach
             </div>
 
-            <span class="text-xs font-medium text-slate-500 tabular-nums" id="results-count">
-                Showing all services
+            <span class="text-xs font-medium text-slate-500 tabular-nums">
+                Showing {{ $services->firstItem() ?? 0 }}–{{ $services->lastItem() ?? 0 }} of {{ $services->total() }} services
             </span>
         </div>
 
-        <!-- Services Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5" id="services-grid">
-            @foreach($services as $category => $categoryServices)
-                @foreach($categoryServices as $service)
-                    @php
-                        $displayPrice = $service->getPriceForCity($selectedCity);
-                        $usdPrice = round($displayPrice / 1300, 2);
-                    @endphp
-                    <div class="service-card bg-white rounded-xl p-5 border border-slate-200 hover:border-[#0f2557]/40 hover:shadow-md transition-all flex flex-col"
-                         data-name="{{ strtolower($service->name) }}"
-                         data-category="{{ $category }}">
-
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded bg-slate-100 text-slate-600">
-                                {{ $service->category?->name ?? ucfirst($category) }}
-                            </span>
-                            <span class="text-xs text-slate-400 tabular-nums">{{ $service->formatted_duration }}</span>
-                        </div>
-
-                        <h2 class="font-display font-bold text-base text-slate-900 mb-1.5 line-clamp-2">
-                            <a href="{{ route('services.show', $service->slug) }}" class="text-slate-900 hover:text-[#0f2557] no-underline">
-                                {{ $service->name }}
-                            </a>
-                        </h2>
-
-                        @if($service->provider)
-                            <p class="text-[11px] font-medium text-[#0f2557] mb-2 truncate">
-                                {{ $service->provider->name }} • {{ $service->provider->district ?? $service->provider->city }}
-                            </p>
-                        @endif
-
-                        <p class="text-xs text-slate-500 line-clamp-2 mb-4 flex-1 leading-relaxed">
-                            {{ $service->description }}
-                        </p>
-
-                        <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2 mt-auto">
-                            <div class="font-display font-bold text-sm text-slate-900 tabular-nums">
-                                @if($displayPrice > 0)
-                                    @if($activeCurrency === 'RWF')
-                                        <span class="price-display" data-rwf="{{ $displayPrice }}" data-usd="{{ $usdPrice }}">
-                                            {{ number_format($displayPrice) }} RWF
-                                        </span>
-                                    @else
-                                        <span>{{ number_format($displayPrice) }} {{ $activeCurrency }}</span>
-                                    @endif
-                                @else
-                                    <span class="text-xs text-slate-500 font-medium">Contact for price</span>
-                                @endif
-                            </div>
-
-                            <a href="{{ route('booking.create', ['service' => $service->slug]) }}"
-                               class="px-3 py-1.5 rounded-lg bg-[#0f2557] hover:bg-[#1a3a7a] text-white text-xs font-semibold no-underline transition-colors shrink-0">
-                                Book
-                            </a>
-                        </div>
+        <!-- Services Grid (12 per page) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            @forelse($services as $service)
+                @php
+                    $displayPrice = $service->getPriceForCity($selectedCity);
+                    $usdPrice = round($displayPrice / 1300, 2);
+                @endphp
+                <div class="bg-white rounded-xl p-5 border border-slate-200 hover:border-[#0f2557]/40 hover:shadow-md transition-all flex flex-col">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded bg-slate-100 text-slate-600">
+                            {{ $service->category?->name ?? 'Service' }}
+                        </span>
+                        <span class="text-xs text-slate-400 tabular-nums">{{ $service->formatted_duration }}</span>
                     </div>
-                @endforeach
-            @endforeach
+
+                    <h2 class="font-display font-bold text-base text-slate-900 mb-1.5 line-clamp-2">
+                        <a href="{{ route('services.show', $service->slug) }}" class="text-slate-900 hover:text-[#0f2557] no-underline">
+                            {{ $service->name }}
+                        </a>
+                    </h2>
+
+                    @if($service->provider)
+                        <p class="text-[11px] font-medium text-[#0f2557] mb-2 truncate">
+                            {{ $service->provider->name }} • {{ $service->provider->district ?? $service->provider->city }}
+                        </p>
+                    @endif
+
+                    <p class="text-xs text-slate-500 line-clamp-2 mb-4 flex-1 leading-relaxed">
+                        {{ $service->description }}
+                    </p>
+
+                    <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2 mt-auto">
+                        <div class="font-display font-bold text-sm text-slate-900 tabular-nums">
+                            @if($displayPrice > 0)
+                                @if($activeCurrency === 'RWF')
+                                    <span class="price-display" data-rwf="{{ $displayPrice }}" data-usd="{{ $usdPrice }}">
+                                        {{ number_format($displayPrice) }} RWF
+                                    </span>
+                                @else
+                                    <span>{{ number_format($displayPrice) }} {{ $activeCurrency }}</span>
+                                @endif
+                            @else
+                                <span class="text-xs text-slate-500 font-medium">Contact for price</span>
+                            @endif
+                        </div>
+
+                        <a href="{{ route('booking.create', ['service' => $service->slug]) }}"
+                           class="px-3 py-1.5 rounded-lg bg-[#0f2557] hover:bg-[#1a3a7a] text-white text-xs font-semibold no-underline transition-colors shrink-0">
+                            Book
+                        </a>
+                    </div>
+                </div>
+            @empty
+                <div class="col-span-full text-center py-16 bg-white rounded-xl border border-slate-200">
+                    <p class="text-sm text-slate-600 mb-3">No services matched your filter criteria.</p>
+                    <a href="{{ route('services.index') }}" class="text-xs font-semibold text-[#0f2557] hover:underline no-underline">
+                        Clear all filters →
+                    </a>
+                </div>
+            @endforelse
         </div>
 
-        <!-- Empty State -->
-        <div id="no-results" class="hidden text-center py-16 bg-white rounded-xl border border-slate-200 mt-4">
-            <p class="text-sm text-slate-600 mb-3">No services matched your search or filter.</p>
-            <button type="button" onclick="resetFilters()" class="text-xs font-semibold text-[#0f2557] hover:underline bg-transparent border-none cursor-pointer">
-                Clear filters
-            </button>
-        </div>
+        <!-- Pagination -->
+        @if($services->hasPages())
+            <div class="mt-8">
+                {{ $services->withQueryString()->links() }}
+            </div>
+        @endif
     </div>
 </section>
 @endsection
-
-@push('scripts')
-<script>
-const searchInput = document.getElementById('service-search');
-const filterPills = document.querySelectorAll('.filter-pill');
-const serviceCards = document.querySelectorAll('.service-card');
-const resultsCount = document.getElementById('results-count');
-const noResults = document.getElementById('no-results');
-let activeCategory = '{{ request("category", "all") }}';
-
-function applyServiceFilters() {
-    const query = (searchInput?.value || '').toLowerCase().trim();
-    let visible = 0;
-
-    serviceCards.forEach(card => {
-        const matchCat = activeCategory === 'all' || card.dataset.category === activeCategory;
-        const matchName = !query || card.dataset.name.includes(query);
-        const show = matchCat && matchName;
-        card.style.display = show ? 'flex' : 'none';
-        if (show) visible++;
-    });
-
-    if (resultsCount) {
-        resultsCount.textContent = `${visible} ${visible === 1 ? 'service' : 'services'} shown`;
-    }
-    noResults?.classList.toggle('hidden', visible > 0);
-}
-
-filterPills.forEach(pill => {
-    pill.addEventListener('click', () => {
-        activeCategory = pill.dataset.filter;
-        filterPills.forEach(p => {
-            const isSel = p === pill;
-            p.classList.toggle('bg-[#0f2557]', isSel);
-            p.classList.toggle('text-white', isSel);
-            p.classList.toggle('border-[#0f2557]', isSel);
-            p.classList.toggle('bg-white', !isSel);
-            p.classList.toggle('text-slate-600', !isSel);
-            p.classList.toggle('border-slate-200', !isSel);
-        });
-        applyServiceFilters();
-    });
-});
-
-searchInput?.addEventListener('input', applyServiceFilters);
-
-function resetFilters() {
-    if (searchInput) searchInput.value = '';
-    activeCategory = 'all';
-    document.querySelector('.filter-pill[data-filter="all"]')?.click();
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-    const initialPill = document.querySelector(`.filter-pill[data-filter="${activeCategory}"]`);
-    if (initialPill && activeCategory !== 'all') {
-        initialPill.click();
-    } else {
-        applyServiceFilters();
-    }
-});
-</script>
-@endpush

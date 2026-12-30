@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\City;
+use App\Models\Country;
 use App\Models\Provider;
 use App\Models\Service;
 use App\Models\User;
@@ -82,6 +84,50 @@ class ProviderSeeder extends Seeder
                     'is_verified' => true,
                 ],
             ],
+            [
+                'user' => [
+                    'name' => 'Diva House Nairobi Owner',
+                    'email' => 'nairobi@ihuriro.com',
+                ],
+                'provider' => [
+                    'name' => 'Diva House Nairobi',
+                    'slug' => 'diva-house-nairobi',
+                    'description' => 'Our flagship Kenyan studio in Nairobi CBD offering hair, makeup, lashes, nails, and waxing.',
+                    'phone' => '+254 700 000 001',
+                    'email' => 'nairobi@ihuriro.com',
+                    'address' => 'Bihi Towers, Moi Avenue',
+                    'district' => 'Nairobi CBD',
+                    'city' => 'Nairobi',
+                    'latitude' => -1.2833000,
+                    'longitude' => 36.8219000,
+                    'opening_time' => '08:00:00',
+                    'closing_time' => '19:00:00',
+                    'is_active' => true,
+                    'is_verified' => true,
+                ],
+            ],
+            [
+                'user' => [
+                    'name' => 'Diva House Mombasa Owner',
+                    'email' => 'mombasa@ihuriro.com',
+                ],
+                'provider' => [
+                    'name' => 'Diva House Mombasa',
+                    'slug' => 'diva-house-mombasa',
+                    'description' => 'Coastal beauty & wellness salon in Bamburi Fisheries offering hairstyling, nails, and spa rituals.',
+                    'phone' => '+254 700 000 002',
+                    'email' => 'mombasa@ihuriro.com',
+                    'address' => 'Bamburi Fisheries',
+                    'district' => 'Bamburi',
+                    'city' => 'Mombasa',
+                    'latitude' => -3.9978000,
+                    'longitude' => 39.7185000,
+                    'opening_time' => '08:30:00',
+                    'closing_time' => '19:30:00',
+                    'is_active' => true,
+                    'is_verified' => true,
+                ],
+            ],
         ];
 
         $createdProviders = [];
@@ -106,6 +152,29 @@ class ProviderSeeder extends Seeder
         // Assign any unassigned services to the flagship provider
         $flagship = $createdProviders[0];
         Service::whereNull('provider_id')->update(['provider_id' => $flagship->id]);
+
+        // Ensure Rwanda & Kenya countries/cities exist
+        $rwanda = Country::updateOrCreate(
+            ['code' => 'RW'],
+            ['name' => 'Rwanda', 'currency' => 'RWF', 'is_active' => true]
+        );
+        City::updateOrCreate(
+            ['country_id' => $rwanda->id, 'name' => 'Kigali'],
+            ['is_active' => true]
+        );
+
+        $kenya = Country::updateOrCreate(
+            ['code' => 'KE'],
+            ['name' => 'Kenya', 'currency' => 'KES', 'is_active' => true]
+        );
+        $nairobiCity = City::updateOrCreate(
+            ['country_id' => $kenya->id, 'name' => 'Nairobi'],
+            ['is_active' => true]
+        );
+        $mombasaCity = City::updateOrCreate(
+            ['country_id' => $kenya->id, 'name' => 'Mombasa'],
+            ['is_active' => true]
+        );
 
         // Seed sample services for the other providers with different pricing
         $sampleServices = [
@@ -193,7 +262,49 @@ class ProviderSeeder extends Seeder
                     $data['category'] = $categorySlug;
                 }
 
-                Service::updateOrCreate(['slug' => $slug], $data);
+                $serviceModel = Service::updateOrCreate(['slug' => $slug], $data);
+            }
+        }
+
+        // Seed sample services for Nairobi & Mombasa providers and attach to cities
+        $kenyaServices = [
+            $createdProviders[3]->id => [
+                'city' => $nairobiCity,
+                'items' => [
+                    ['name' => 'Bridal & Editorial Glam', 'category' => 'makeup', 'duration_minutes' => 90, 'price_rwf' => 5500, 'icon' => 'sparkles', 'description' => 'Full glam makeup at Bihi Towers, Moi Avenue, Nairobi.'],
+                    ['name' => 'Volume Lash Extensions', 'category' => 'lashes', 'duration_minutes' => 90, 'price_rwf' => 3500, 'icon' => 'eye', 'description' => 'Soft volume lash extensions at our Nairobi CBD studio.'],
+                    ['name' => 'Gel Manicure & Pedicure', 'category' => 'nails', 'duration_minutes' => 75, 'price_rwf' => 2500, 'icon' => 'hand', 'description' => 'Long-lasting gel polish and spa pedicure in Nairobi.'],
+                ],
+            ],
+            $createdProviders[4]->id => [
+                'city' => $mombasaCity,
+                'items' => [
+                    ['name' => 'Silk Press & Hydration Spa', 'category' => 'hair', 'duration_minutes' => 90, 'price_rwf' => 2800, 'icon' => 'scissors', 'description' => 'Coastal humidity-proof silk press at Bamburi Fisheries, Mombasa.'],
+                    ['name' => 'Full Body Scrub & Glow', 'category' => 'waxing', 'duration_minutes' => 75, 'price_rwf' => 4500, 'icon' => 'sparkles', 'description' => 'Refreshing coastal body exfoliation at Bamburi Fisheries.'],
+                    ['name' => 'Classic Lash Extensions', 'category' => 'lashes', 'duration_minutes' => 75, 'price_rwf' => 3000, 'icon' => 'eye', 'description' => 'Natural classic lashes at our Mombasa salon.'],
+                ],
+            ],
+        ];
+
+        foreach ($kenyaServices as $pId => $group) {
+            $prov = Provider::find($pId);
+            foreach ($group['items'] as $idx => $item) {
+                $slug = Str::slug($item['name'] . '-' . $prov->slug);
+                $catSlug = $item['category'];
+                unset($item['category']);
+                $svcData = array_merge($item, [
+                    'provider_id' => $pId,
+                    'sort_order' => $idx + 1,
+                    'is_active' => true,
+                ]);
+                if ($usesCategoryId) {
+                    $cat = Category::firstOrCreate(['slug' => $catSlug], ['name' => ucfirst($catSlug)]);
+                    $svcData['category_id'] = $cat->id;
+                } else {
+                    $svcData['category'] = $catSlug;
+                }
+                $svcModel = Service::updateOrCreate(['slug' => $slug], $svcData);
+                $svcModel->cities()->syncWithoutDetaching([$group['city']->id => ['price_rwf' => $item['price_rwf']]]);
             }
         }
     }
